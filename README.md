@@ -29,7 +29,7 @@ pip install llama-index-evaluation-nace llama-index-selectors-nace llama-index-r
 
 Each package installs on its own too.
 
-Set `NACE_API_KEY`. The default model is `drex-max-v1.1` (text and images; `nace-ai/drex-max` on OpenRouter, which doesn't list v1.1 yet); pass `model=` or set `NACE_DEFAULT_DECISION_MODEL` to use another, such as `drex-v2.0`.
+Set `NACE_API_KEY`. The default model is `drex-max-v1.1` (text and images; `nace-ai/drex-max` on OpenRouter, which doesn't list v1.1 yet), a retired id that Drex answers with `drex-max-v1.2`. Pass `model="drex-latest"` or set `NACE_DEFAULT_DECISION_MODEL=drex-latest` to use the current Drex model.
 
 ## Backends and credentials
 
@@ -104,7 +104,7 @@ drex-max-v1.1 is on par with Sonnet 5.5 (89.8% vs 90.0%). On routing, drex-max-v
 5.5 are within sampling error (98.1% vs 97.8%), at about 1/264 the cost. Against gpt-5.4-nano,
 drex-max-v1.1 is 17.2 points more accurate on matched faithfulness at about 1/9 the cost.
 drex-v2.0 is less accurate and, at $0.06 against $0.03 per 1M tokens, about 1.5x the cost.
-Latency is wall time from one machine, one run per cell (see the benchmark caveats).
+Latency is wall time from one machine, one run per cell (see the benchmark caveats). These runs predate the retirement of `drex-max-v1.1` and `drex-v2.0`; Drex now answers both with `drex-max-v1.2`.
 
 ## Security
 

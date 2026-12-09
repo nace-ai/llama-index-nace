@@ -83,7 +83,7 @@ def test_faithfulness_images_only(drex: FakeDrex, make_client: MakeClient) -> No
         query="q", response=Response(response="a red square", source_nodes=nodes)
     )
     body = drex.bodies[0]
-    assert body["model"] == "drex-max-v1.1"
+    assert body["model"] == "drex-max-v1.2"
     assert len(body["images"]) == 1
     assert body["state"].get("context", []) in ([], ["[Image 1] "])
     assert result.passing is True

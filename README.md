@@ -29,7 +29,7 @@ pip install llama-index-evaluation-nace llama-index-selectors-nace llama-index-r
 
 Each package installs on its own too.
 
-Set `NACE_API_KEY`. The default model is `drex-max-v1.1` (text and images; `nace-ai/drex-max` on OpenRouter, which doesn't list v1.1 yet), a retired id that Drex answers with `drex-max-v1.2`. Pass `model="drex-latest"` or set `NACE_DEFAULT_DECISION_MODEL=drex-latest` to use the current Drex model.
+Set `NACE_API_KEY`. The default model is `drex-max-v1.2` (text and images; `nace-ai/drex-max` on OpenRouter). Releases up to 0.1.2 defaulted to `drex-max-v1.1`, which Nace retired on 2026-11-25 and answers with `drex-max-v1.2`. Pass `model="drex-latest"` or set `NACE_DEFAULT_DECISION_MODEL=drex-latest` to follow the current Drex model instead of a pinned one.
 
 ## Backends and credentials
 

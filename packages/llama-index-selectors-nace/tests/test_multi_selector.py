@@ -81,7 +81,7 @@ def test_more_than_16_options_sent_in_one_request(drex: FakeDrex, make_client: M
     NaceMultiSelector(client=make_client()).select(tools, "q")
     assert len(drex.bodies) == 1
     assert len(drex.bodies[-1]["questions"]) == 17
-    assert drex.bodies[-1]["model"] == "drex-max-v1.1"
+    assert drex.bodies[-1]["model"] == "drex-max-v1.2"
 
 
 def test_labels_fall_back_and_missing_answer(drex: FakeDrex, make_client: MakeClient) -> None:
@@ -119,7 +119,7 @@ def test_query_image_sent(drex: FakeDrex, make_client: MakeClient) -> None:
     image = str(Path(__file__).parent / "fixtures" / "red.png")
     bundle = QueryBundle(query_str="q", image_path=image)
     NaceMultiSelector(client=make_client()).select(TOOLS, bundle)
-    assert drex.bodies[0]["model"] == "drex-max-v1.1"
+    assert drex.bodies[0]["model"] == "drex-max-v1.2"
 
 
 def test_instructions_prompt_mixin(make_client: MakeClient) -> None:

@@ -55,7 +55,7 @@ def test_select_returns_top_choice_with_reason(drex: FakeDrex, make_client: Make
     assert result.reason == "p=0.93"
     assert result.probabilities == {"docs": 0.07, "sql": 0.93}
     assert result.labels == ["docs", "sql"]
-    assert result.model == "drex-max-v1.1"
+    assert result.model == "drex-max-v1.2"
     assert result.request_id == "req_test"
     assert result.usage.input_tokens == 120
     assert result.fell_back is False
@@ -164,7 +164,7 @@ def test_query_image_path_sends_image_on_max(drex: FakeDrex, make_client: MakeCl
     query = QueryBundle(query_str="what is this", image_path=str(FIXTURES / "red.png"))
     NaceSingleSelector(client=make_client()).select(CHOICES, query)
     body = drex.bodies[0]
-    assert body["model"] == "drex-max-v1.1"
+    assert body["model"] == "drex-max-v1.2"
     assert len(body["images"]) == 1
 
 

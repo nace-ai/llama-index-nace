@@ -126,7 +126,7 @@ def test_text_and_image_sources_together(record: Any) -> None:
     text = NodeWithScore(node=TextNode(text="The company sells widgets."), score=0.8)
     response = Response(response="Q3 had the highest sales.", source_nodes=[text, chart])
     result = seen(evaluator.evaluate_response("Which quarter sold most?", response), record)
-    assert result.model == "drex-max-v1.1"  # the default model; it reads images
+    assert result.model == "drex-max-v1.2"  # the default model; it reads images
     assert result.passing
 
 

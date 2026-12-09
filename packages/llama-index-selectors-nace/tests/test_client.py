@@ -49,14 +49,14 @@ ANSWER_TYPES = {"noul": NoulAnswer, "choice": ChoiceAnswer, "score": ScoreAnswer
 
 
 def test_constants() -> None:
-    assert DEFAULT_MODEL == "drex-max-v1.1"
-    assert IMAGE_MODEL == "drex-max-v1.1"
+    assert DEFAULT_MODEL == "drex-max-v1.2"
+    assert IMAGE_MODEL == "drex-max-v1.2"
     assert OPENROUTER_DEFAULT_MODEL == "drex-max"
     assert {"drex-v1.5", "drex-v2.0"} == TEXT_ONLY_MODELS
-    assert MAX_IMAGES == {"drex-max": 8, "drex-max-v1.1": 8}
+    assert MAX_IMAGES == {"drex-max": 8, "drex-max-v1.1": 8, "drex-max-v1.2": 8}
 
 
-@pytest.mark.parametrize("model", ["drex-v2.0", "drex-max", "drex-max-v1.1"])
+@pytest.mark.parametrize("model", ["drex-v2.0", "drex-max", "drex-max-v1.1", "drex-max-v1.2"])
 @pytest.mark.parametrize("kind", ["noul", "choice", "score"])
 def test_single_question_each_type(
     make_client: MakeClient, drex: FakeDrex, kind: str, model: str
@@ -76,14 +76,14 @@ def test_mixed_batch_one_request(make_client: MakeClient, drex: FakeDrex) -> Non
 
 def test_default_model_text(make_client: MakeClient, drex: FakeDrex) -> None:
     client = make_client()
-    assert client.resolve_model(has_images=False) == "drex-max-v1.1"
+    assert client.resolve_model(has_images=False) == "drex-max-v1.2"
     client.ask("t", {"q": QUESTIONS["noul"]})
-    assert drex.bodies[-1]["model"] == "drex-max-v1.1"
+    assert drex.bodies[-1]["model"] == "drex-max-v1.2"
 
 
 def test_default_model_images_stays_max(make_client: MakeClient, drex: FakeDrex) -> None:
     make_client().ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
-    assert drex.bodies[-1]["model"] == "drex-max-v1.1"
+    assert drex.bodies[-1]["model"] == "drex-max-v1.2"
 
 
 def test_default_model_env_text_only_v2(
@@ -91,10 +91,10 @@ def test_default_model_env_text_only_v2(
 ) -> None:
     monkeypatch.setenv("NACE_DEFAULT_DECISION_MODEL", "drex-v2.0")
     client = make_client()
-    assert client.resolve_model(has_images=True) == "drex-max-v1.1"
+    assert client.resolve_model(has_images=True) == "drex-max-v1.2"
     assert client.resolve_model(has_images=False) == "drex-v2.0"
     client.ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
-    assert drex.bodies[-1]["model"] == "drex-max-v1.1"
+    assert drex.bodies[-1]["model"] == "drex-max-v1.2"
     client.ask("t", {"q": QUESTIONS["noul"]})
     assert drex.bodies[-1]["model"] == "drex-v2.0"
 
@@ -128,10 +128,10 @@ def test_default_model_images(
 ) -> None:
     monkeypatch.setenv("NACE_DEFAULT_DECISION_MODEL", "drex-v1.5")
     client = make_client()
-    assert client.resolve_model(has_images=True) == "drex-max-v1.1"
+    assert client.resolve_model(has_images=True) == "drex-max-v1.2"
     assert client.resolve_model(has_images=False) == "drex-v1.5"
     client.ask("t", {"q": QUESTIONS["noul"]}, images=[(FIXTURES / "red.png").read_bytes()])
-    assert drex.bodies[-1]["model"] == "drex-max-v1.1"
+    assert drex.bodies[-1]["model"] == "drex-max-v1.2"
 
 
 def test_two_images_in_order_and_reversed(make_client: MakeClient, drex: FakeDrex) -> None:
@@ -148,7 +148,7 @@ def test_images_on_text_model_refused(make_client: MakeClient, drex: FakeDrex) -
     assert drex.bodies == []
 
 
-@pytest.mark.parametrize("model", [None, "drex-max", "drex-max-v1.1"])
+@pytest.mark.parametrize("model", [None, "drex-max", "drex-max-v1.1", "drex-max-v1.2"])
 def test_question_count_left_to_drex(
     make_client: MakeClient, drex: FakeDrex, model: str | None
 ) -> None:
@@ -171,7 +171,7 @@ def test_question_count_left_to_drex(
 def test_image_model_hint_plain(make_client: MakeClient, drex: FakeDrex) -> None:
     with pytest.raises(NaceImageModelError) as raised:
         make_client(model="drex-v2.0").ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
-    assert "model='drex-max-v1.1'" in str(raised.value)
+    assert "model='drex-max-v1.2'" in str(raised.value)
     assert drex.bodies == []
 
 
@@ -184,7 +184,7 @@ def test_image_model_hint_keeps_openrouter_prefix(make_client: MakeClient, drex:
     assert drex.bodies == []
 
 
-@pytest.mark.parametrize("model", [None, "drex-max", "drex-max-v1.1"])
+@pytest.mark.parametrize("model", [None, "drex-max", "drex-max-v1.1", "drex-max-v1.2"])
 def test_more_than_8_images_on_max_refused(
     make_client: MakeClient, drex: FakeDrex, model: str | None
 ) -> None:
@@ -196,7 +196,12 @@ def test_more_than_8_images_on_max_refused(
 
 
 def test_prefixed_max_limits_apply(make_client: MakeClient, drex: FakeDrex) -> None:
-    for model in ("nace-ai/drex-max", "~nace-ai/drex-max", "nace-ai/drex-max-v1.1"):
+    for model in (
+        "nace-ai/drex-max",
+        "~nace-ai/drex-max",
+        "nace-ai/drex-max-v1.1",
+        "nace-ai/drex-max-v1.2",
+    ):
         with pytest.raises(NaceImageLimitError):
             make_client(model=model).ask("t", {"q": QUESTIONS["noul"]}, images=[RED] * 9)
     assert drex.bodies == []

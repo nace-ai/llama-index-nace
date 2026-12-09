@@ -82,7 +82,7 @@ def test_evaluate_sends_state_and_builds_result(drex: FakeDrex, make_client: Mak
     assert isinstance(result, NaceEvaluationResult)
     assert result.score == 0.9
     assert result.contexts == ["c1"]
-    assert result.model == "drex-max-v1.1"
+    assert result.model == "drex-max-v1.2"
     assert result.request_id == "req_test"
     body = drex.bodies[0]
     assert body["state"] == {"query": "q", "context": ["c1"], "response": "r", "reference": "gold"}
@@ -105,7 +105,7 @@ def test_image_kwargs_converted_and_model_defaults(drex: FakeDrex, make_client: 
     probe = Probe(client=make_client())
     probe.evaluate(query="q", response="r", images=[RED], image_paths=[FIXTURES / "red.png"])
     assert drex.bodies[0]["images"] == [RED_URL, RED_URL]
-    assert drex.bodies[0]["model"] == "drex-max-v1.1"
+    assert drex.bodies[0]["model"] == "drex-max-v1.2"
 
 
 def test_image_urls_kwarg_data_url_ok_http_refused(drex: FakeDrex, make_client: MakeClient) -> None:

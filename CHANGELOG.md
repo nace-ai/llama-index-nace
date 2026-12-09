@@ -9,6 +9,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
+### Changed
+
+- `llama-index-selectors-nace` and `llama-index-evaluation-nace` default to `drex-max-v1.2`. The
+  previous default, `drex-max-v1.1`, was retired by Nace on 2026-11-25 and is answered by
+  `drex-max-v1.2`, so default requests return the same model as before; they now name it. Image
+  requests on a text-only `NACE_DEFAULT_DECISION_MODEL` also go to `drex-max-v1.2`, which takes up
+  to 8 images per request. An explicit `model="drex-max-v1.1"` is still sent as given. The
+  OpenRouter default stays `nace-ai/drex-max`.
+
+## [readers 0.1.1] - 2026-12-09
+
+### Changed
+
+- Ships the shared `_drex/` client with the `drex-max-v1.2` default (see 0.2.0). `NaceReader`
+  itself is unchanged.
+
 ## [readers 0.1.0] - 2026-11-20
 
 ### Added
@@ -79,7 +97,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 First release.
 
-[Unreleased]: https://github.com/nace-ai/llama-index-nace/compare/selectors-v0.1.2...HEAD
+[Unreleased]: https://github.com/nace-ai/llama-index-nace/compare/selectors-v0.2.0...HEAD
+[0.2.0]: https://github.com/nace-ai/llama-index-nace/compare/selectors-v0.1.2...selectors-v0.2.0
 [0.1.2]: https://github.com/nace-ai/llama-index-nace/compare/selectors-v0.1.1...selectors-v0.1.2
 [0.1.1]: https://github.com/nace-ai/llama-index-nace/compare/selectors-v0.1.0...selectors-v0.1.1
 [0.1.0]: https://github.com/nace-ai/llama-index-nace/releases/tag/selectors-v0.1.0

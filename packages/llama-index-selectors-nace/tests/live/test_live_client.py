@@ -19,8 +19,8 @@ pytestmark = pytest.mark.live
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 RED = base64.b64encode((FIXTURES / "red.png").read_bytes()).decode()
 BLUE = base64.b64encode((FIXTURES / "blue.png").read_bytes()).decode()
-MODELS = ["drex-v2.0", "drex-max", "drex-max-v1.1"]
-MAX_MODELS = ["drex-max", "drex-max-v1.1"]
+MODELS = ["drex-v2.0", "drex-max", "drex-max-v1.1", "drex-max-v1.2"]
+MAX_MODELS = ["drex-max", "drex-max-v1.1", "drex-max-v1.2"]
 TICKET = (
     "I was charged twice for my March invoice and I'm really annoyed. Please refund one of them."
 )
@@ -36,12 +36,12 @@ def probabilities_sum_to_one(answer: ChoiceAnswer | ScoreAnswer) -> None:
     assert abs(sum(answer.probabilities.values()) - 1) < 1e-2
 
 
-def test_default_model_is_drex_max_v1_1(record: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_default_model_is_drex_max_v1_2(record: Any, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("NACE_DEFAULT_DECISION_MODEL", raising=False)
     response = client(None).ask(
         TICKET, {"refund": nace_sdk.Noul(instructions="Is the customer asking for a refund?")}
     )
-    assert response.model == "drex-max-v1.1"
+    assert response.model == "drex-max-v1.2"
     answer = response.answers["refund"]
     assert isinstance(answer, NoulAnswer)
     assert answer.noul > 0.7

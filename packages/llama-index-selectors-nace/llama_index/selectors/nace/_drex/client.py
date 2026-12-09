@@ -30,8 +30,8 @@ from .origins import (
 )
 
 # Updated by hand when Drex ships a new default model; see "Releasing" in the repository README.
-DEFAULT_MODEL = "drex-max-v1.1"
-IMAGE_MODEL = "drex-max-v1.1"
+DEFAULT_MODEL = "drex-max-v1.2"
+IMAGE_MODEL = "drex-max-v1.2"
 # OpenRouter serves Drex Max as `nace-ai/drex-max`, so that is the default there.
 OPENROUTER_DEFAULT_MODEL = "drex-max"
 MIN_TIMEOUT = 60.0
@@ -40,7 +40,7 @@ OPENROUTER_PREFIX = "nace-ai/"
 # Facts about released, pinned versions. Every other model id (new releases, aliases such as
 # drex-latest) is sent as given and Drex decides, including the per-request question limit.
 TEXT_ONLY_MODELS = frozenset({"drex-v1.5", "drex-v2.0"})
-MAX_IMAGES = {"drex-max": 8, "drex-max-v1.1": 8}
+MAX_IMAGES = {"drex-max": 8, "drex-max-v1.1": 8, "drex-max-v1.2": 8}
 
 Question = nace_sdk.Noul | nace_sdk.Choice | nace_sdk.Score
 
@@ -164,7 +164,7 @@ class DrexClient:
         """The model id a request is sent with.
 
         An explicit `model` is sent exactly as given. Otherwise the default is
-        `NACE_DEFAULT_DECISION_MODEL` when set, else `DEFAULT_MODEL` (`drex-max-v1.1`), or
+        `NACE_DEFAULT_DECISION_MODEL` when set, else `DEFAULT_MODEL` (`drex-max-v1.2`), or
         `OPENROUTER_DEFAULT_MODEL` on OpenRouter. When the request has images and that default
         is a known text-only model, the backend's image model is used instead. On OpenRouter a
         default without a vendor gets the `nace-ai/` prefix.

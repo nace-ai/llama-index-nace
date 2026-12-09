@@ -107,7 +107,7 @@ def chart_response(answer: str) -> Response:
 
 
 def test_image_node_through_evaluate_response(record: Any) -> None:
-    evaluator = NaceFaithfulnessEvaluator(model="drex-max", **live_options())
+    evaluator = NaceFaithfulnessEvaluator(model="drex-max-v1.2", **live_options())
     query = "Which quarter had the highest sales?"
     good = seen(
         evaluator.evaluate_response(query, chart_response("Q3 had the highest sales.")), record
@@ -115,7 +115,7 @@ def test_image_node_through_evaluate_response(record: Any) -> None:
     bad = seen(
         evaluator.evaluate_response(query, chart_response("Q1 had the highest sales.")), record
     )
-    assert good.model == "drex-max"
+    assert good.model == "drex-max-v1.2"
     assert good.passing
     assert not bad.passing
 

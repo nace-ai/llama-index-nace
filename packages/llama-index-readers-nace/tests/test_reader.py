@@ -46,6 +46,12 @@ BAD_INPUTS = [
     ({"parse_mode": "turbo"}, URL, "parse_mode must be one of"),
     ({"job_timeout": float("inf")}, URL, "finite number above 0"),
     ({"chunking_strategy": "chapter"}, URL, "chunking_strategy must be one of"),
+    ({"table_format": "csv"}, URL, "table_format must be one of"),
+    (
+        {"parse_options": {"output": {"table_format": "html"}}},
+        URL,
+        "parse_options must not contain output.table_format",
+    ),
     ({"parse_options": {"chunking": {"strategy": "page"}}}, URL, "parse_options must not contain"),
     (
         {"parse_options": {"extra_body": {"formats": ["text"]}}},
@@ -113,7 +119,7 @@ def test_local_file_uploaded_parsed_and_cleaned_up(
     assert ndi.bodies[2] == {
         "source": {"type": "workspace_file", "workspace_id": WORKSPACE_ID, "file_id": FILE_ID},
         "parse_mode": "low",
-        "output": {"formats": ["markdown"]},
+        "output": {"formats": ["markdown"], "table_format": "markdown"},
     }
     assert ndi.requests[2].url.params["wait_seconds"] == "60"
 
@@ -135,6 +141,19 @@ def test_page_chunking_returns_one_document_per_chunk(
     assert [document.text for document in documents] == [chunk["content"] for chunk in PAGE_CHUNKS]
     assert [document.metadata["page_label"] for document in documents] == ["1", "2"]
     assert ndi.bodies[0]["chunking"] == {"strategy": "page"}
+    assert ndi.bodies[0]["output"] == {"formats": ["markdown"], "table_format": "markdown"}
+
+
+def test_table_format_html_and_parse_options_output(make_reader: MakeReader, ndi: FakeNdi) -> None:
+    make_reader(table_format="html").load_data(URL)
+    make_reader(parse_options={"output": {"include_page_markers": True}}).load_data(URL)
+    html, merged = (body["output"] for body in ndi.bodies if "output" in body)
+    assert html == {"formats": ["markdown"], "table_format": "html"}
+    assert merged == {
+        "include_page_markers": True,
+        "formats": ["markdown"],
+        "table_format": "markdown",
+    }
 
 
 def test_queued_job_is_waited_for(make_reader: MakeReader, ndi: FakeNdi) -> None:

@@ -9,6 +9,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [readers 0.2.0] - 2026-12-09
+
+### Changed
+
+- `NaceReader` asks NDI for Markdown tables (`output.table_format: "markdown"`), so a table in
+  the Markdown is a pipe table instead of an HTML `<table>` (NDI's own default). The new
+  `table_format` argument (`"markdown"` or `"html"`) chooses; `output.table_format` in
+  `parse_options` is refused in favour of it. These are the settings the Open WebUI adapter uses;
+  the README quick start chunks by page (`chunking_strategy="page"`).
+
 ## [0.2.0] - 2026-12-09
 
 ### Changed

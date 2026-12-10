@@ -23,11 +23,11 @@ Set `NACE_API_KEY`. Credentials and backends follow the [repository README](http
 ```python
 from llama_index.readers.nace import NaceReader
 
-reader = NaceReader()
+reader = NaceReader(chunking_strategy="page")
 documents = reader.load_data("report.pdf", extra_info={"source": "intranet"})
 ```
 
-Each file is parsed in the cloud and returned as Markdown. Use it inside `SimpleDirectoryReader` by mapping extensions to it:
+Each file is parsed in the cloud and returned as Markdown, one `Document` per page with its page number (from 1) in `metadata["page_label"]`. Tables come back as Markdown pipe tables. Use it inside `SimpleDirectoryReader` by mapping extensions to it:
 
 ```python
 from llama_index.core import SimpleDirectoryReader
@@ -45,7 +45,8 @@ docs = SimpleDirectoryReader(
 |---|---|---|
 | `parse_mode` | `"low"` | Parse effort: `low`, `medium` or `high` |
 | `chunking_strategy` | `None` | `page` or `section` for one `Document` per chunk |
-| `parse_options` | `None` | Extra Parse options passed to NDI (for example `output`); `formats` is always `markdown` |
+| `table_format` | `"markdown"` | Tables as Markdown pipe tables, or `"html"` for `<table>` elements (NDI's own default) |
+| `parse_options` | `None` | Extra Parse options passed to NDI (for example `output`); `formats` is always `markdown`, and `output.table_format` is set with `table_format` |
 | `job_timeout` | `600` | Seconds to wait for a job that is not finished when the create request returns (the create is held for up to 60 s); the same budget bounds the polls, their retries and the full-text download of a truncated result |
 | `timeout`, `max_retries` | `60`, `2` | HTTP timeout and retries |
 | `api_key`, `base_url`, `http_client` | — | Credentials and transport; see the repository README |

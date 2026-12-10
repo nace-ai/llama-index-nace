@@ -41,6 +41,7 @@ CLIENT_NAME = f"llama-index-readers-nace/{__version__}"
 
 PARSE_MODES = ("low", "medium", "high")
 CHUNKING_STRATEGIES = ("page", "section")
+TABLE_FORMATS = ("markdown", "html")
 #: `parse` parameters the reader owns, and the SDK's transport arguments; `extra_body` could
 #: replace `source` or `formats`, and `extra_headers` the integration marker header.
 RESERVED_PARSE_OPTIONS = frozenset(
@@ -138,9 +139,12 @@ class NaceReader(BaseReader):
         parse_mode: Parse effort: `low`, `medium` or `high`.
         chunking_strategy: `page` or `section` for one `Document` per chunk; `None` for one
             `Document` per file.
+        table_format: How tables are written in the Markdown: `markdown` (pipe tables, the
+            default) or `html` (`<table>` elements, NDI's own default).
         parse_options: Extra Parse options passed to NDI (for example `output`); `formats`
-            is always `["markdown"]`, and `source`, `parse_mode`, `chunking`, `wait_seconds`
-            and the SDK transport arguments are refused here.
+            is always `["markdown"]` and `table_format` comes from the argument above, and
+            `source`, `parse_mode`, `chunking`, `output.table_format`, `wait_seconds` and the
+            SDK transport arguments are refused here.
         job_timeout: Seconds to wait for a parse job that is not finished when the create
             request returns. The create itself is held open for that time in whole
             seconds (rounded down), between 1 and 60. A finite number above 0. The same
@@ -164,6 +168,7 @@ class NaceReader(BaseReader):
         base_url: str | None = None,
         parse_mode: Literal["low", "medium", "high"] = "low",
         chunking_strategy: Literal["page", "section"] | None = None,
+        table_format: Literal["markdown", "html"] = "markdown",
         parse_options: Mapping[str, Any] | None = None,
         job_timeout: float = 600.0,
         timeout: float = 60.0,
@@ -173,8 +178,8 @@ class NaceReader(BaseReader):
         """Create the reader.
 
         Raises:
-            ValueError: `parse_mode`, `chunking_strategy`, `job_timeout` or
-                `parse_options` is invalid, or the destination is OpenRouter, where NDI
+            ValueError: `parse_mode`, `chunking_strategy`, `table_format`, `job_timeout`
+                or `parse_options` is invalid, or the destination is OpenRouter, where NDI
                 is not available.
 
         """
@@ -187,6 +192,9 @@ class NaceReader(BaseReader):
                 f"(got {chunking_strategy!r})."
             )
             raise ValueError(message)
+        if table_format not in TABLE_FORMATS:
+            message = f"table_format must be one of {TABLE_FORMATS} (got {table_format!r})."
+            raise ValueError(message)
         if not (math.isfinite(job_timeout) and job_timeout > 0):
             message = f"job_timeout must be a finite number above 0 seconds (got {job_timeout!r})."
             raise ValueError(message)
@@ -198,6 +206,13 @@ class NaceReader(BaseReader):
                 "the reader sets them from its own arguments."
             )
             raise ValueError(message)
+        output = options.get("output")
+        if isinstance(output, Mapping) and "table_format" in output:
+            message = (
+                "parse_options must not contain output.table_format; "
+                "use the reader's table_format argument."
+            )
+            raise ValueError(message)
         destination = resolve_destination(base_url)
         if is_openrouter_host(destination.url):
             raise ValueError(OPENROUTER_REFUSAL)
@@ -207,6 +222,9 @@ class NaceReader(BaseReader):
         self._max_retries = max_retries
         self._output = dict(options.pop("output", None) or {})
         self._output["formats"] = ["markdown"]
+        # NDI writes tables as HTML unless asked; pipe tables match the other Nace
+        # integrations (Open WebUI, LangChain).
+        self._output["table_format"] = table_format
         self._options = options
         self._client = _NdiClient(
             CLIENT_NAME,

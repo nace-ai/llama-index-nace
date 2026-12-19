@@ -1,13 +1,24 @@
 # Changelog
 
-All notable changes to `llama-index-selectors-nace`, `llama-index-evaluation-nace` and
-`llama-index-readers-nace` are listed here. The selectors and evaluation packages are released
-together with the same version number; the reader package has its own.
+All notable changes to `llama-index-selectors-nace`, `llama-index-evaluation-nace`,
+`llama-index-readers-nace` and `llama-index-postprocessor-nace` are listed here. The selectors and
+evaluation packages are released together with the same version number; the reader and
+postprocessor packages each have their own.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the packages follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [postprocessor 0.1.0] - 2026-12-19
+
+### Added
+
+- New package `llama-index-postprocessor-nace` with `NaceRerank`, a node postprocessor that reranks
+  retrieved nodes by Drex's probability that each passage helps answer the query. Every node is one
+  yes/no question in a single request (split above Drex's 512 questions per request). `top_n` keeps
+  the best nodes and `min_probability` drops the rest by probability; the returned nodes carry the
+  probability as their score. Reports rerank events to LlamaIndex instrumentation and callbacks.
 
 ## [0.3.0] - 2026-12-19
 

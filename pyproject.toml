@@ -12,6 +12,7 @@ members = ["packages/*"]
 llama-index-selectors-nace = { workspace = true }
 llama-index-evaluation-nace = { workspace = true }
 llama-index-readers-nace = { workspace = true }
+llama-index-postprocessor-nace = { workspace = true }
 
 [dependency-groups]
 test = [
@@ -30,6 +31,7 @@ dev = [
     "llama-index-selectors-nace",
     "llama-index-evaluation-nace",
     "llama-index-readers-nace",
+    "llama-index-postprocessor-nace",
     { include-group = "test" },
     { include-group = "lint" },
     { include-group = "docs" },
@@ -61,11 +63,13 @@ mypy_path = [
     "packages/llama-index-selectors-nace",
     "packages/llama-index-evaluation-nace",
     "packages/llama-index-readers-nace",
+    "packages/llama-index-postprocessor-nace",
 ]
 files = [
     "packages/llama-index-selectors-nace/llama_index",
     "packages/llama-index-evaluation-nace/llama_index",
     "packages/llama-index-readers-nace/llama_index",
+    "packages/llama-index-postprocessor-nace/llama_index",
 ]
 plugins = ["pydantic.mypy"]
 

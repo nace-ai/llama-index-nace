@@ -9,6 +9,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [readers 0.2.1] - 2026-12-19
+
+No change to the package's code; the version moves so PyPI shows the new description and keywords.
+
+### Changed
+
+- The PyPI description reads "LlamaIndex reader: scanned PDFs and Office files to Markdown with
+  OCR, tables and page numbers".
+- The package has PyPI keywords: `llama-index-reader`, `document-loader`, `pdf-to-markdown`,
+  `ocr`, `scanned-pdf`, `table-extraction`, `rag` and others.
+
 ## [readers 0.2.0] - 2026-12-09
 
 ### Changed

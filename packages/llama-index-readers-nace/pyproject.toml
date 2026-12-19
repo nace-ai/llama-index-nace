@@ -4,7 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "llama-index-readers-nace"
-description = "LlamaIndex reader that parses documents with NDI (Nace Document Intelligence)"
+description = "LlamaIndex reader: scanned PDFs and Office files to Markdown with OCR, tables and page numbers"
+keywords = ["llama-index", "llamaindex", "llama-index-reader", "document-loader", "pdf-to-markdown", "ocr", "scanned-pdf", "table-extraction", "document-parsing", "rag", "nace", "ndi"]
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

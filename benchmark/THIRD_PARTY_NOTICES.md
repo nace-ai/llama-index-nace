@@ -1,5 +1,15 @@
 # Third-party notices
 
+## BEIR (SciFact, FiQA-2018, NFCorpus)
+
+The reranking benchmark uses the BEIR versions of [SciFact](https://huggingface.co/datasets/BeIR/scifact),
+[FiQA-2018](https://huggingface.co/datasets/BeIR/fiqa) and
+[NFCorpus](https://huggingface.co/datasets/BeIR/nfcorpus) from HuggingFace, whose dataset cards
+list CC BY-SA 4.0 (Thakur et al., *BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of
+Information Retrieval Models*, NeurIPS 2021 Datasets and Benchmarks). `results/rerank-*.jsonl` hold
+only query and document ids and relevance grades, no text. The raw datasets are downloaded
+separately and are not committed to this repository.
+
 ## HaluEval
 
 The faithfulness benchmark uses the [HaluEval QA dataset](https://github.com/RUCAIBox/HaluEval).

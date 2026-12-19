@@ -1,0 +1,29 @@
+{
+  "task": "rerank",
+  "dataset": "fiqa",
+  "system": "llm-cheap",
+  "model": "gpt-5.4-nano",
+  "served_model": null,
+  "device": "api",
+  "machine": "arm64 macOS-26.3-arm64-arm-64bit-Mach-O",
+  "first_stage": "BM25Okapi top-30, lowercase whitespace tokens",
+  "n": 200,
+  "n_errors": 0,
+  "ndcg10": 0.1886524615094274,
+  "recall10": 0.2228690476190476,
+  "mrr10": 0.2555753968253968,
+  "usd_per_1k": 1.76549875,
+  "usd_total": 0.35309975,
+  "price": {
+    "input_per_m": 0.2,
+    "output_per_m": 1.25
+  },
+  "input_tokens_mean": 7401.775,
+  "output_tokens_mean": 228.115,
+  "p50_ms": 1328.6213965620846,
+  "p95_ms": 2614.044370711781,
+  "date": "2026-12-19",
+  "error_samples": [],
+  "mean_picked": 5.54,
+  "queries_none_picked": 34
+}

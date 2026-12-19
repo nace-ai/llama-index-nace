@@ -1,0 +1,27 @@
+{
+  "task": "rerank",
+  "dataset": "scifact",
+  "system": "bm25",
+  "model": "none (BM25 order, no rerank)",
+  "served_model": null,
+  "device": "none",
+  "machine": "arm64 macOS-26.3-arm64-arm-64bit-Mach-O",
+  "first_stage": "BM25Okapi top-30, lowercase whitespace tokens",
+  "n": 200,
+  "n_errors": 0,
+  "ndcg10": 0.5480196461296075,
+  "recall10": 0.6879166666666667,
+  "mrr10": 0.5099365079365079,
+  "usd_per_1k": 0.0,
+  "usd_total": 0.0,
+  "price": {
+    "input_per_m": 0.0,
+    "output_per_m": 0.0
+  },
+  "input_tokens_mean": 0.0,
+  "output_tokens_mean": 0.0,
+  "p50_ms": 0.0007920898497104645,
+  "p95_ms": 0.001177773810923102,
+  "date": "2026-12-19",
+  "error_samples": []
+}

@@ -1,0 +1,29 @@
+{
+  "task": "rerank",
+  "dataset": "scifact",
+  "system": "drex",
+  "model": "drex-latest",
+  "served_model": [
+    "drex-max-v2"
+  ],
+  "device": "api",
+  "machine": "arm64 macOS-26.3-arm64-arm-64bit-Mach-O",
+  "first_stage": "BM25Okapi top-30, lowercase whitespace tokens",
+  "n": 200,
+  "n_errors": 0,
+  "ndcg10": 0.6841609452825943,
+  "recall10": 0.7516666666666667,
+  "mrr10": 0.6730178571428571,
+  "usd_per_1k": 0.45689680000000005,
+  "usd_total": 0.09137936,
+  "price": {
+    "input_per_m": 0.04,
+    "output_per_m": 0.0
+  },
+  "input_tokens_mean": 11422.42,
+  "output_tokens_mean": 1108.16,
+  "p50_ms": 508.23060469701886,
+  "p95_ms": 1015.8420791151004,
+  "date": "2026-12-19",
+  "error_samples": []
+}

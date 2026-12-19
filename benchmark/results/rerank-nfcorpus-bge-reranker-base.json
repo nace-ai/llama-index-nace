@@ -1,0 +1,27 @@
+{
+  "task": "rerank",
+  "dataset": "nfcorpus",
+  "system": "bge-reranker-base",
+  "model": "BAAI/bge-reranker-base",
+  "served_model": null,
+  "device": "mps",
+  "machine": "arm64 macOS-26.3-arm64-arm-64bit-Mach-O",
+  "first_stage": "BM25Okapi top-30, lowercase whitespace tokens",
+  "n": 200,
+  "n_errors": 0,
+  "ndcg10": 0.2656836298466233,
+  "recall10": 0.12026549250767929,
+  "mrr10": 0.5153373015873016,
+  "usd_per_1k": 0.0,
+  "usd_total": 0.0,
+  "price": {
+    "input_per_m": 0.0,
+    "output_per_m": 0.0
+  },
+  "input_tokens_mean": 0.0,
+  "output_tokens_mean": 0.0,
+  "p50_ms": 329.0686255786568,
+  "p95_ms": 343.9959058072418,
+  "date": "2026-12-19",
+  "error_samples": []
+}

@@ -318,12 +318,25 @@ def example_row(ex: Any, o: Outcome) -> dict[str, Any]:
 def main() -> None:
     """CLI entry point."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--task", choices=[*FAITHFULNESS_TASKS, "routing"], required=True)
-    parser.add_argument("--system", choices=list(MODELS), required=True)
+    parser.add_argument("--task", choices=[*FAITHFULNESS_TASKS, "routing", "rerank"], required=True)
+    parser.add_argument("--system", required=True)
+    parser.add_argument("--dataset", help="rerank only: scifact, fiqa or nfcorpus")
     parser.add_argument("--limit", type=int, default=None, help="use only the first N examples")
     parser.add_argument("--concurrency", type=int, default=8)
     parser.add_argument("--out", type=Path, default=RESULTS)
     args = parser.parse_args()
+    if args.task == "rerank":
+        from . import rerank
+        from .tasks.rerank import DATASETS
+
+        if args.system not in rerank.SYSTEMS:
+            parser.error(f"rerank systems: {', '.join(rerank.SYSTEMS)}")
+        if args.dataset not in DATASETS:
+            parser.error(f"--dataset must be one of: {', '.join(DATASETS)}")
+        rerank.main(args.dataset, args.system, args.limit, args.concurrency, args.out)
+        return
+    if args.system not in MODELS:
+        parser.error(f"systems: {', '.join(MODELS)}")
     cap = MAX_CONCURRENCY[args.system]
     if args.concurrency > cap:
         parser.error(f"--concurrency for {args.system} is capped at {cap}")

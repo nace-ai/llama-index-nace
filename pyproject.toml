@@ -24,6 +24,9 @@ test = [
 benchmark = [
     "llama-index-llms-anthropic>=0.8",
     "llama-index-llms-openai>=0.5",
+    "rank-bm25>=0.2.2",
+    "datasets>=3.0",
+    "sentence-transformers>=5.0",
 ]
 lint = ["ruff>=0.14", "mypy>=1.18"]
 docs = ["jupyter>=1.1", "nbconvert>=7.16", "ipykernel>=6.29"]

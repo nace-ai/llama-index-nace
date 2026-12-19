@@ -18,7 +18,7 @@ pip install llama-index-evaluation-nace
 
 Set `NACE_API_KEY`. Optional: `NACE_BASE_URL`, `NACE_DEFAULT_DECISION_MODEL`. For OpenRouter, pass `base_url="https://openrouter.ai/api/v1"` and set `OPENROUTER_API_KEY`. See *Backends and credentials* in the [repository README](https://github.com/nace-ai/llama-index-nace#backends-and-credentials).
 
-The default model is `drex-max-v1.2`. An explicit `model=` is sent exactly as given; without one, `NACE_DEFAULT_DECISION_MODEL` is used when set, else `drex-max-v1.2`. If that default is a text-only model (`drex-v1.5`, `drex-v2.0`) and the request has images, `drex-max-v1.2` is used for that request. On OpenRouter the default is the original Drex Max, `nace-ai/drex-max`. Releases up to 0.1.2 defaulted to `drex-max-v1.1`, a retired id that Drex answers with `drex-max-v1.2`; pass `model="drex-latest"` (or set `NACE_DEFAULT_DECISION_MODEL=drex-latest`) to follow the current Drex model instead of a pinned one.
+The default model is `drex-latest`, Drex's alias for its newest model (`drex-max-v2` today, which reads text and images), so the default follows Drex releases without a package release. An explicit `model=` is sent exactly as given; without one, `NACE_DEFAULT_DECISION_MODEL` is used when set, else `drex-latest`. On OpenRouter the default is `nace-ai/drex-max-v2`. Pin a version such as `model="drex-max-v2"` if you need results that never change. Retired ids (`drex-max-v1.2`, `drex-v2.0` and others) are still sent as given, and Drex answers them with `drex-max-v2`.
 
 ## Usage
 
@@ -51,7 +51,7 @@ Call `close()` (or `await aclose()`) to release the HTTP connections an evaluato
 
 ## Images
 
-Evaluators read `ImageNode` sources (`image_path`, base64 `image`, or a `data:` URL) and send them to Drex. The default model, `drex-max-v1.2`, reads images; when `NACE_DEFAULT_DECISION_MODEL` names a text-only model, requests with images still go to `drex-max-v1.2`, and an explicit text-only `model=` with images raises `NaceImageModelError`. `image_urls=` and `ImageNode.image_url` take `data:` URLs only; pass files as `image_paths` (a file path in a URL field is refused, never read). `http(s)` image URLs are refused, because Drex never fetches URLs. `max_images=N` keeps the N highest-scored image nodes, whatever their count; without it, more than 8 images (Drex's per-request limit) raise `NaceImageLimitError` rather than being trimmed silently. Strict faithfulness on image-only sources tends to score lower than on text; compare probabilities rather than trusting the default cut-off.
+Evaluators read `ImageNode` sources (`image_path`, base64 `image`, or a `data:` URL) and send them to Drex. Every current Drex model reads images, so images are never refused before sending. `image_urls=` and `ImageNode.image_url` take `data:` URLs only; pass files as `image_paths` (a file path in a URL field is refused, never read). `http(s)` image URLs are refused, because Drex never fetches URLs. `max_images=N` keeps the N highest-scored image nodes, whatever their count; without it, more than 8 images (Drex's per-request limit) raise `NaceImageLimitError` rather than being trimmed silently. Strict faithfulness on image-only sources tends to score lower than on text; compare probabilities rather than trusting the default cut-off.
 
 See [`examples/`](https://github.com/nace-ai/llama-index-nace/tree/main/examples) for runnable scripts and notebooks.
 

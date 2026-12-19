@@ -49,14 +49,14 @@ ANSWER_TYPES = {"noul": NoulAnswer, "choice": ChoiceAnswer, "score": ScoreAnswer
 
 
 def test_constants() -> None:
-    assert DEFAULT_MODEL == "drex-max-v1.2"
-    assert IMAGE_MODEL == "drex-max-v1.2"
-    assert OPENROUTER_DEFAULT_MODEL == "drex-max"
-    assert {"drex-v1.5", "drex-v2.0"} == TEXT_ONLY_MODELS
-    assert MAX_IMAGES == {"drex-max": 8, "drex-max-v1.1": 8, "drex-max-v1.2": 8}
+    assert DEFAULT_MODEL == "drex-latest"
+    assert IMAGE_MODEL == "drex-latest"
+    assert OPENROUTER_DEFAULT_MODEL == "drex-max-v2"
+    assert frozenset() == TEXT_ONLY_MODELS
+    assert MAX_IMAGES == {"drex-max": 8, "drex-max-v1.1": 8, "drex-max-v1.2": 8, "drex-max-v2": 8}
 
 
-@pytest.mark.parametrize("model", ["drex-v2.0", "drex-max", "drex-max-v1.1", "drex-max-v1.2"])
+@pytest.mark.parametrize("model", ["drex-latest", "drex-max-v2", "drex-max-v1.2", "drex-v2.0"])
 @pytest.mark.parametrize("kind", ["noul", "choice", "score"])
 def test_single_question_each_type(
     make_client: MakeClient, drex: FakeDrex, kind: str, model: str
@@ -76,27 +76,30 @@ def test_mixed_batch_one_request(make_client: MakeClient, drex: FakeDrex) -> Non
 
 def test_default_model_text(make_client: MakeClient, drex: FakeDrex) -> None:
     client = make_client()
-    assert client.resolve_model(has_images=False) == "drex-max-v1.2"
+    assert client.resolve_model(has_images=False) == "drex-latest"
     client.ask("t", {"q": QUESTIONS["noul"]})
-    assert drex.bodies[-1]["model"] == "drex-max-v1.2"
+    assert drex.bodies[-1]["model"] == "drex-latest"
 
 
-def test_default_model_images_stays_max(make_client: MakeClient, drex: FakeDrex) -> None:
+def test_default_model_images_stays_default(make_client: MakeClient, drex: FakeDrex) -> None:
     make_client().ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
-    assert drex.bodies[-1]["model"] == "drex-max-v1.2"
+    assert drex.bodies[-1]["model"] == "drex-latest"
 
 
-def test_default_model_env_text_only_v2(
-    make_client: MakeClient, drex: FakeDrex, monkeypatch: pytest.MonkeyPatch
+def test_default_model_env_text_only(
+    make_client: MakeClient,
+    drex: FakeDrex,
+    monkeypatch: pytest.MonkeyPatch,
+    text_only_model: str,
 ) -> None:
-    monkeypatch.setenv("NACE_DEFAULT_DECISION_MODEL", "drex-v2.0")
+    monkeypatch.setenv("NACE_DEFAULT_DECISION_MODEL", text_only_model)
     client = make_client()
-    assert client.resolve_model(has_images=True) == "drex-max-v1.2"
-    assert client.resolve_model(has_images=False) == "drex-v2.0"
+    assert client.resolve_model(has_images=True) == "drex-latest"
+    assert client.resolve_model(has_images=False) == text_only_model
     client.ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
-    assert drex.bodies[-1]["model"] == "drex-max-v1.2"
+    assert drex.bodies[-1]["model"] == "drex-latest"
     client.ask("t", {"q": QUESTIONS["noul"]})
-    assert drex.bodies[-1]["model"] == "drex-v2.0"
+    assert drex.bodies[-1]["model"] == text_only_model
 
 
 def test_default_model_env_unknown_model_kept_with_images(
@@ -108,10 +111,10 @@ def test_default_model_env_unknown_model_kept_with_images(
 
 
 def test_default_model_does_not_override_explicit_with_images(
-    make_client: MakeClient, drex: FakeDrex
+    make_client: MakeClient, drex: FakeDrex, text_only_model: str
 ) -> None:
     with pytest.raises(NaceImageModelError):
-        make_client(model="drex-v2.0").ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
+        make_client(model=text_only_model).ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
     assert drex.bodies == []
 
 
@@ -123,15 +126,19 @@ def test_default_model_env(
     assert drex.bodies[-1]["model"] == "drex-v1.5"
 
 
-def test_default_model_images(
-    make_client: MakeClient, drex: FakeDrex, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("model", ["drex-v2.0", "drex-v1.5"])
+def test_retired_text_models_send_images(
+    make_client: MakeClient, drex: FakeDrex, monkeypatch: pytest.MonkeyPatch, model: str
 ) -> None:
-    monkeypatch.setenv("NACE_DEFAULT_DECISION_MODEL", "drex-v1.5")
+    # Drex answers retired text-only ids with an image-capable model, so images go as given.
+    make_client(model=model).ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
+    assert drex.bodies[-1]["model"] == model
+    assert drex.bodies[-1]["images"] == [RED]
+    monkeypatch.setenv("NACE_DEFAULT_DECISION_MODEL", model)
     client = make_client()
-    assert client.resolve_model(has_images=True) == "drex-max-v1.2"
-    assert client.resolve_model(has_images=False) == "drex-v1.5"
+    assert client.resolve_model(has_images=True) == model
     client.ask("t", {"q": QUESTIONS["noul"]}, images=[(FIXTURES / "red.png").read_bytes()])
-    assert drex.bodies[-1]["model"] == "drex-max-v1.2"
+    assert drex.bodies[-1]["model"] == model
 
 
 def test_two_images_in_order_and_reversed(make_client: MakeClient, drex: FakeDrex) -> None:
@@ -142,13 +149,15 @@ def test_two_images_in_order_and_reversed(make_client: MakeClient, drex: FakeDre
     assert drex.bodies[-1]["images"] == [BLUE, RED]
 
 
-def test_images_on_text_model_refused(make_client: MakeClient, drex: FakeDrex) -> None:
+def test_images_on_text_model_refused(
+    make_client: MakeClient, drex: FakeDrex, text_only_model: str
+) -> None:
     with pytest.raises(NaceImageModelError):
-        make_client(model="drex-v2.0").ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
+        make_client(model=text_only_model).ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
     assert drex.bodies == []
 
 
-@pytest.mark.parametrize("model", [None, "drex-max", "drex-max-v1.1", "drex-max-v1.2"])
+@pytest.mark.parametrize("model", [None, "drex-max-v1.2", "drex-max-v2"])
 def test_question_count_left_to_drex(
     make_client: MakeClient, drex: FakeDrex, model: str | None
 ) -> None:
@@ -168,25 +177,29 @@ def test_question_count_left_to_drex(
     assert "questions: Drex Max allows at most 16 questions." in str(raised.value)
 
 
-def test_image_model_hint_plain(make_client: MakeClient, drex: FakeDrex) -> None:
+def test_image_model_hint_plain(
+    make_client: MakeClient, drex: FakeDrex, text_only_model: str
+) -> None:
     with pytest.raises(NaceImageModelError) as raised:
-        make_client(model="drex-v2.0").ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
-    assert "model='drex-max-v1.2'" in str(raised.value)
+        make_client(model=text_only_model).ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
+    assert "model='drex-latest'" in str(raised.value)
     assert drex.bodies == []
 
 
-def test_image_model_hint_keeps_openrouter_prefix(make_client: MakeClient, drex: FakeDrex) -> None:
+def test_image_model_hint_keeps_openrouter_prefix(
+    make_client: MakeClient, drex: FakeDrex, text_only_model: str
+) -> None:
     with pytest.raises(NaceImageModelError) as raised:
-        make_client(base_url=OPENROUTER, model="nace-ai/drex-v2.0").ask(
+        make_client(base_url=OPENROUTER, model=f"nace-ai/{text_only_model}").ask(
             "t", {"q": QUESTIONS["noul"]}, images=[RED]
         )
-    assert "model='nace-ai/drex-max'" in str(raised.value)
+    assert "model='nace-ai/drex-max-v2'" in str(raised.value)
     assert drex.bodies == []
 
 
-@pytest.mark.parametrize("model", [None, "drex-max", "drex-max-v1.1", "drex-max-v1.2"])
+@pytest.mark.parametrize("model", ["drex-max", "drex-max-v1.1", "drex-max-v1.2", "drex-max-v2"])
 def test_more_than_8_images_on_max_refused(
-    make_client: MakeClient, drex: FakeDrex, model: str | None
+    make_client: MakeClient, drex: FakeDrex, model: str
 ) -> None:
     with pytest.raises(NaceImageLimitError, match="8"):
         make_client(model=model).ask("t", {"q": QUESTIONS["noul"]}, images=[RED] * 9)
@@ -201,20 +214,32 @@ def test_prefixed_max_limits_apply(make_client: MakeClient, drex: FakeDrex) -> N
         "~nace-ai/drex-max",
         "nace-ai/drex-max-v1.1",
         "nace-ai/drex-max-v1.2",
+        "nace-ai/drex-max-v2",
     ):
         with pytest.raises(NaceImageLimitError):
             make_client(model=model).ask("t", {"q": QUESTIONS["noul"]}, images=[RED] * 9)
     assert drex.bodies == []
 
 
-def test_prefixed_text_model_refuses_images(make_client: MakeClient, drex: FakeDrex) -> None:
+def test_prefixed_text_model_refuses_images(
+    make_client: MakeClient, drex: FakeDrex, text_only_model: str
+) -> None:
     with pytest.raises(NaceImageModelError):
-        make_client(model="nace-ai/drex-v2.0").ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
+        make_client(model=f"nace-ai/{text_only_model}").ask(
+            "t", {"q": QUESTIONS["noul"]}, images=[RED]
+        )
 
 
 def test_unknown_model_sent_as_given(make_client: MakeClient, drex: FakeDrex) -> None:
     make_client(model="drex-latest").ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
     assert drex.bodies[-1]["model"] == "drex-latest"
+
+
+def test_alias_image_count_left_to_drex(make_client: MakeClient, drex: FakeDrex) -> None:
+    # drex-latest moves with Drex releases, so its image limit is Drex's to enforce.
+    make_client().ask("t", {"q": QUESTIONS["noul"]}, images=[RED] * 9)
+    assert drex.bodies[-1]["model"] == "drex-latest"
+    assert len(drex.bodies[-1]["images"]) == 9
 
 
 def test_no_questions_refused(make_client: MakeClient, drex: FakeDrex) -> None:
@@ -283,7 +308,7 @@ OPENROUTER = "https://openrouter.ai/api/v1"
 
 
 def test_openrouter_shape(make_client: MakeClient, drex: FakeDrex) -> None:
-    make_client(base_url=OPENROUTER, model="nace-ai/drex-max").ask(
+    make_client(base_url=OPENROUTER, model="nace-ai/drex-max-v2").ask(
         "describe", {"q": QUESTIONS["noul"]}, images=[RED]
     )
     request = drex.requests[-1]
@@ -313,7 +338,7 @@ def test_openrouter_text_only_keeps_plain_state(make_client: MakeClient, drex: F
 def test_openrouter_workspace_file_refused(make_client: MakeClient, drex: FakeDrex) -> None:
     ref = nace_sdk.WorkspaceFileSource(workspace_id="ws_1", file_id="file_abc")
     with pytest.raises(NaceImageError, match="inline"):
-        make_client(base_url=OPENROUTER, model="nace-ai/drex-max").ask(
+        make_client(base_url=OPENROUTER, model="nace-ai/drex-max-v2").ask(
             "t", {"q": QUESTIONS["noul"]}, images=[ref]
         )
     assert drex.bodies == []
@@ -322,9 +347,9 @@ def test_openrouter_workspace_file_refused(make_client: MakeClient, drex: FakeDr
 def test_openrouter_default_model_prefixed(make_client: MakeClient, drex: FakeDrex) -> None:
     client = make_client(base_url=OPENROUTER)
     client.ask("t", {"q": QUESTIONS["noul"]})
-    assert drex.bodies[-1]["model"] == "nace-ai/drex-max"
+    assert drex.bodies[-1]["model"] == "nace-ai/drex-max-v2"
     client.ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
-    assert drex.bodies[-1]["model"] == "nace-ai/drex-max"
+    assert drex.bodies[-1]["model"] == "nace-ai/drex-max-v2"
 
 
 def test_openrouter_explicit_model_sent_as_given(make_client: MakeClient, drex: FakeDrex) -> None:
@@ -364,7 +389,7 @@ def test_model_kwargs_merged_into_body(make_client: MakeClient, drex: FakeDrex) 
 
 
 async def test_aask_same_body_as_ask(make_client: MakeClient, drex: FakeDrex) -> None:
-    client = make_client(model="drex-max")
+    client = make_client(model="drex-max-v2")
     sync = client.ask("t", QUESTIONS, images=[RED, BLUE])
     asynchronous = await client.aask("t", QUESTIONS, images=[RED, BLUE])
     assert drex.bodies[0] == drex.bodies[1]
@@ -377,9 +402,11 @@ async def test_aask_error_converted(make_client: MakeClient, drex: FakeDrex) -> 
         await make_client().aask("t", {"q": QUESTIONS["noul"]})
 
 
-async def test_aask_checks_limits(make_client: MakeClient, drex: FakeDrex) -> None:
+async def test_aask_checks_limits(
+    make_client: MakeClient, drex: FakeDrex, text_only_model: str
+) -> None:
     with pytest.raises(NaceImageModelError):
-        await make_client(model="drex-v2.0").aask("t", {"q": QUESTIONS["noul"]}, images=[RED])
+        await make_client(model=text_only_model).aask("t", {"q": QUESTIONS["noul"]}, images=[RED])
     assert drex.bodies == []
 
 
@@ -587,14 +614,17 @@ def test_is_openrouter_host(url: str | None, expected: bool) -> None:
 
 
 def test_openrouter_env_default_already_prefixed(
-    make_client: MakeClient, drex: FakeDrex, monkeypatch: pytest.MonkeyPatch
+    make_client: MakeClient,
+    drex: FakeDrex,
+    monkeypatch: pytest.MonkeyPatch,
+    text_only_model: str,
 ) -> None:
-    monkeypatch.setenv("NACE_DEFAULT_DECISION_MODEL", "nace-ai/drex-v2.0")
+    monkeypatch.setenv("NACE_DEFAULT_DECISION_MODEL", f"nace-ai/{text_only_model}")
     client = make_client(base_url=OPENROUTER)
     client.ask("t", {"q": QUESTIONS["noul"]})
-    assert drex.bodies[-1]["model"] == "nace-ai/drex-v2.0"
+    assert drex.bodies[-1]["model"] == f"nace-ai/{text_only_model}"
     client.ask("t", {"q": QUESTIONS["noul"]}, images=[RED])
-    assert drex.bodies[-1]["model"] == "nace-ai/drex-max"
+    assert drex.bodies[-1]["model"] == "nace-ai/drex-max-v2"
 
 
 def test_openrouter_without_base_url_rejected(make_client: MakeClient) -> None:

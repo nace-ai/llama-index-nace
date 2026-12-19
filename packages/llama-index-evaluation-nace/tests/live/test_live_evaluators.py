@@ -6,6 +6,7 @@ import base64
 import io
 from typing import Any
 
+import nace_sdk
 import pytest
 from conftest import OPENROUTER_KEY, live_options
 from llama_index.core.base.response.schema import Response
@@ -26,6 +27,14 @@ CONTEXT = [
 FAITHFUL = "The Eiffel Tower is in Paris and was completed in 1889."
 UNFAITHFUL = "The Eiffel Tower is in Rome and was built by the Romans in 1889."
 QUERY = "Where is the Eiffel Tower and when was it finished?"
+
+
+def served_by_drex_latest() -> str:
+    """The model Drex answers `drex-latest` with, from the catalog's alias_for."""
+    card = {m.name: m for m in nace_sdk.NaceClient(**live_options()).models.list().models}[
+        "drex-latest"
+    ]
+    return card.alias_for or "drex-latest"
 
 
 def seen(result: Any, record: Any) -> NaceEvaluationResult:
@@ -107,7 +116,7 @@ def chart_response(answer: str) -> Response:
 
 
 def test_image_node_through_evaluate_response(record: Any) -> None:
-    evaluator = NaceFaithfulnessEvaluator(model="drex-max-v1.2", **live_options())
+    evaluator = NaceFaithfulnessEvaluator(model="drex-max-v2", **live_options())
     query = "Which quarter had the highest sales?"
     good = seen(
         evaluator.evaluate_response(query, chart_response("Q3 had the highest sales.")), record
@@ -115,7 +124,7 @@ def test_image_node_through_evaluate_response(record: Any) -> None:
     bad = seen(
         evaluator.evaluate_response(query, chart_response("Q1 had the highest sales.")), record
     )
-    assert good.model == "drex-max-v1.2"
+    assert good.model == "drex-max-v2"
     assert good.passing
     assert not bad.passing
 
@@ -126,7 +135,7 @@ def test_text_and_image_sources_together(record: Any) -> None:
     text = NodeWithScore(node=TextNode(text="The company sells widgets."), score=0.8)
     response = Response(response="Q3 had the highest sales.", source_nodes=[text, chart])
     result = seen(evaluator.evaluate_response("Which quarter sold most?", response), record)
-    assert result.model == "drex-max-v1.2"  # the default model; it reads images
+    assert result.model == served_by_drex_latest()  # the default model; it reads images
     assert result.passing
 
 

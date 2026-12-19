@@ -29,7 +29,7 @@ pip install llama-index-evaluation-nace llama-index-selectors-nace llama-index-r
 
 Each package installs on its own too.
 
-Set `NACE_API_KEY`. The default model is `drex-max-v1.2` (text and images; `nace-ai/drex-max` on OpenRouter). Releases up to 0.1.2 defaulted to `drex-max-v1.1`, which Nace retired on 2026-11-25 and answers with `drex-max-v1.2`. Pass `model="drex-latest"` or set `NACE_DEFAULT_DECISION_MODEL=drex-latest` to follow the current Drex model instead of a pinned one.
+Set `NACE_API_KEY`. The default model is `drex-latest`, Drex's alias for its newest model (`drex-max-v2` today, which reads text and images; `nace-ai/drex-max-v2` on OpenRouter). `drex-latest` moves with each Drex release, so pass a version such as `model="drex-max-v2"` (or set `NACE_DEFAULT_DECISION_MODEL`) if you need results that never change.
 
 ## Backends and credentials
 
@@ -79,7 +79,7 @@ A local file is uploaded, parsed and then deleted from your Nace account; see th
 
 ## Benchmark
 
-Measured against LlamaIndex's own `FaithfulnessEvaluator` and `LLMSingleSelector`. Faithfulness uses 500 length-matched HaluEval QA examples
+Measured against LlamaIndex's own `FaithfulnessEvaluator` and `LLMSingleSelector`, with the Drex models of October 2026 (`drex-max-v1.1`, then the default, and `drex-v2.0`); the current default, `drex-latest`, has not been benchmarked here. Faithfulness uses 500 length-matched HaluEval QA examples
 (HaluEval's right answers are much shorter than its hallucinated ones, so an "at most 4 words"
 rule alone scores 93.6% on a random sample and 54.6% on the matched set). Routing uses 320 public
 queries over four domains. Method, prices and caveats are in
@@ -87,24 +87,24 @@ queries over four domains. Method, prices and caveats are in
 
 | Task | System | Accuracy | $ per 1k decisions | p50 latency |
 |---|---|---:|---:|---:|
-| Faithfulness (matched) | Drex (drex-max-v1.1, default) | 93.8% (ROC-AUC 0.994) | $0.0076 | 559 ms |
+| Faithfulness (matched) | Drex (drex-max-v1.1, then the default) | 93.8% (ROC-AUC 0.994) | $0.0076 | 559 ms |
 | Faithfulness (matched) | Drex (drex-max-v1.1), question withheld | 89.8% (ROC-AUC 0.952) | $0.0067 | 550 ms |
 | Faithfulness (matched) | Drex (drex-v2.0) | 89.0% (ROC-AUC 0.951) | $0.0115 | 481 ms |
 | Faithfulness (matched) | Claude Sonnet 5.5 | 90.0% | $1.29 | 1256 ms |
 | Faithfulness (matched) | gpt-5.4-nano | 76.6% | $0.0712 | 860 ms |
-| Routing | Drex (drex-max-v1.1, default) | 98.1% | $0.0064 | 495 ms |
+| Routing | Drex (drex-max-v1.1, then the default) | 98.1% | $0.0064 | 495 ms |
 | Routing | Drex (drex-v2.0) | 97.2% | $0.0090 | 480 ms |
 | Routing | Claude Sonnet 5.5 | 97.8% | $1.69 | 1672 ms |
 | Routing | gpt-5.4-nano | 95.9% | $0.1064 | 1214 ms |
 
-With the default model, faithfulness checks score 93.8% against 90.0% for LlamaIndex's
+With drex-max-v1.1, faithfulness checks scored 93.8% against 90.0% for LlamaIndex's
 evaluator on Sonnet 5.5, at about 1/169 the cost and 2.2x faster. That gap comes from our
 evaluator also reading the question, which LlamaIndex's does not send: given the same inputs,
 drex-max-v1.1 is on par with Sonnet 5.5 (89.8% vs 90.0%). On routing, drex-max-v1.1 and Sonnet
 5.5 are within sampling error (98.1% vs 97.8%), at about 1/264 the cost. Against gpt-5.4-nano,
 drex-max-v1.1 is 17.2 points more accurate on matched faithfulness at about 1/9 the cost.
 drex-v2.0 is less accurate and, at $0.06 against $0.03 per 1M tokens, about 1.5x the cost.
-Latency is wall time from one machine, one run per cell (see the benchmark caveats). These runs predate the retirement of `drex-max-v1.1` and `drex-v2.0`; Drex now answers both with `drex-max-v1.2`.
+Latency is wall time from one machine, one run per cell (see the benchmark caveats). Drex has since retired `drex-max-v1.1` and `drex-v2.0` and answers both with `drex-max-v2`, the model behind `drex-latest` today.
 
 ## Security
 
@@ -114,7 +114,9 @@ See the [changelog](https://github.com/nace-ai/llama-index-nace/blob/main/CHANGE
 
 ## Releasing
 
-When Drex ships a new default model, update the packages' default by hand:
+The default model is `drex-latest`, so a new Drex model needs no package release. When the
+packages' pinned facts change (a new OpenRouter id, an image limit, or a different default), update
+them by hand:
 
 1. Set `DEFAULT_MODEL` in all three `_drex/client.py` copies
    (`packages/llama-index-selectors-nace/llama_index/selectors/nace/_drex/client.py`,

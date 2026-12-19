@@ -9,6 +9,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19
+
+### Changed
+
+- `llama-index-selectors-nace` and `llama-index-evaluation-nace` default to `drex-latest`, Drex's
+  alias for its newest model (`drex-max-v2` today), so the default follows Drex releases without a
+  package release. The previous default, `drex-max-v1.2`, was retired by Nace on 2026-12-19 and is
+  answered by `drex-max-v2`, so default requests return the same model as before. Pin
+  `model="drex-max-v2"` if you need results that never change; an explicit `model=` (retired ids
+  included) is still sent as given.
+- The OpenRouter default is `nace-ai/drex-max-v2`. It was `nace-ai/drex-max`, which OpenRouter
+  stopped serving on 2026-12-19.
+- Images are no longer refused for `drex-v2.0` and `drex-v1.5`. Both ids are retired, and Drex
+  answers them with `drex-max-v2`, which reads images. `NaceImageModelError` stays for any
+  text-only model Drex ships later. `drex-max-v2` takes up to 8 images per request, like the retired
+  Drex Max ids; the image limit for `drex-latest` is left to Drex.
+- The live tests use `drex-latest` and `drex-max-v2`. The benchmark results are unchanged and were
+  measured on `drex-max-v1.1` and `drex-v2.0`; the READMEs now say so.
+
+## [readers 0.3.0] - 2026-12-19
+
+### Changed
+
+- Ships the shared `_drex/` client with the `drex-latest` default (see 0.3.0). `NaceReader` itself
+  is unchanged.
+
 ## [readers 0.2.1] - 2026-12-19
 
 No change to the package's code; the version moves so PyPI shows the new description and keywords.
@@ -118,7 +144,8 @@ No change to the package's code; the version moves so PyPI shows the new descrip
 
 First release.
 
-[Unreleased]: https://github.com/nace-ai/llama-index-nace/compare/selectors-v0.2.0...HEAD
+[Unreleased]: https://github.com/nace-ai/llama-index-nace/compare/selectors-v0.3.0...HEAD
+[0.3.0]: https://github.com/nace-ai/llama-index-nace/compare/selectors-v0.2.0...selectors-v0.3.0
 [0.2.0]: https://github.com/nace-ai/llama-index-nace/compare/selectors-v0.1.2...selectors-v0.2.0
 [0.1.2]: https://github.com/nace-ai/llama-index-nace/compare/selectors-v0.1.1...selectors-v0.1.2
 [0.1.1]: https://github.com/nace-ai/llama-index-nace/compare/selectors-v0.1.0...selectors-v0.1.1

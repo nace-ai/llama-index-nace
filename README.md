@@ -80,7 +80,29 @@ A local file is uploaded, parsed and then deleted from your Nace account; see th
 
 ## Benchmark
 
-Measured against LlamaIndex's own `FaithfulnessEvaluator` and `LLMSingleSelector`, with the Drex models of October 2026 (`drex-max-v1.1`, then the default, and `drex-v2.0`); the current default, `drex-latest`, has not been benchmarked here. Faithfulness uses 500 length-matched HaluEval QA examples
+### Reranking
+
+`NaceRerank` (`drex-latest`, served as `drex-max-v2`) against the rerankers LlamaIndex documents,
+on 200 test queries from each of three BEIR sets. Every system reranks the same BM25 top-30
+candidates. December 2026; method and caveats in [`benchmark/README.md`](benchmark/README.md#reranking).
+
+| System | nDCG@10 SciFact | FiQA | NFCorpus | $ per 1k queries | p50 latency |
+|---|---:|---:|---:|---:|---:|
+| BM25, no reranker | 0.548 | 0.173 | 0.244 | | |
+| **Drex (`NaceRerank`)** | **0.684** | **0.296** | **0.296** | $0.32 to $0.47 | 392 to 533 ms |
+| `SentenceTransformerRerank`, ms-marco-MiniLM-L-6-v2 | 0.639 | 0.246 | 0.280 | local | 50 ms (M4 Max) |
+| bge-reranker-base | 0.640 | 0.235 | 0.266 | local | 325 ms (M4 Max) |
+| bge-reranker-v2-m3 | 0.658 | 0.265 | 0.278 | local | 980 ms (M4 Max) |
+| `LLMRerank`, gpt-5.4-nano | 0.566 | 0.189 | 0.233 | $1.77 to $2.38 | 1.2 to 1.3 s |
+| `LLMRerank`, Claude Sonnet 5.5 | 0.698 | 0.295 | 0.301 | $23.66 to $39.42 | 1.5 to 2.1 s |
+
+Drex beats every cross-encoder on all three sets (paired bootstrap 95% intervals exclude zero)
+and can't be told apart from `LLMRerank` on Sonnet 5.5, which costs 74x to 84x more and is about
+4x slower at the median.
+
+### Evaluators and selectors
+
+Measured against LlamaIndex's own `FaithfulnessEvaluator` and `LLMSingleSelector`, with the Drex models of October 2026 (`drex-max-v1.1`, then the default, and `drex-v2.0`); the current default, `drex-latest`, has not been benchmarked on these tasks. Faithfulness uses 500 length-matched HaluEval QA examples
 (HaluEval's right answers are much shorter than its hallucinated ones, so an "at most 4 words"
 rule alone scores 93.6% on a random sample and 54.6% on the matched set). Routing uses 320 public
 queries over four domains. Method, prices and caveats are in

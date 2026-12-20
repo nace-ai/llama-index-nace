@@ -59,7 +59,21 @@ Each node's score is Drex's probability that this passage helps answer the query
 NaceRerank(top_n=5, min_probability=0.5)
 ```
 
-An empty result is a signal in itself: the retrieved passages probably don't answer the question, so you can say so, retrieve again, or skip the LLM call.
+On three BEIR sets, a 0.5 cut-off kept 80% of the relevant candidates and 4.4 passages per query on average (from 30); 0.9 kept 1.5 passages, and 49% of the kept passages were judged relevant against 27% at 0.5 (BEIR judgments are sparse, so true precision is higher). If nothing passes, treat it as a hint to retrieve again or answer with care, not as proof that the answer isn't there.
+
+## Benchmark
+
+200 test queries from each of three BEIR sets, BM25 top-30 candidates, nDCG@10:
+
+| Reranker | SciFact | FiQA | NFCorpus | $ per 1k queries |
+|---|---:|---:|---:|---:|
+| BM25, no reranker | 0.548 | 0.173 | 0.244 | |
+| **`NaceRerank`** | **0.684** | **0.296** | **0.296** | $0.32 to $0.47 |
+| `SentenceTransformerRerank` (ms-marco-MiniLM-L-6-v2) | 0.639 | 0.246 | 0.280 | runs locally |
+| bge-reranker-v2-m3 | 0.658 | 0.265 | 0.278 | runs locally |
+| `LLMRerank` on Claude Sonnet 5.5 | 0.698 | 0.295 | 0.301 | $23.66 to $39.42 |
+
+Method, latency, significance and caveats: [`benchmark/README.md`](https://github.com/nace-ai/llama-index-nace/blob/main/benchmark/README.md#reranking).
 
 ## How it works
 

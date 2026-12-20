@@ -76,9 +76,11 @@ On SciFact and FiQA, a 0.5 cut-off kept 95% of the relevant candidates and 3.9 p
 | **`NaceRerank`** | **0.684** | **0.296** | $0.32 to $0.46 |
 | `SentenceTransformerRerank` (ms-marco-MiniLM-L-6-v2) | 0.639 | 0.246 | runs locally |
 | bge-reranker-v2-m3 | 0.658 | 0.265 | runs locally |
+| `LLMRerank` on Claude Haiku 5.5 | 0.674 | 0.264 | $1.76 to $2.45 |
 | `LLMRerank` on Claude Sonnet 5.5 | 0.698 | 0.295 | $23.66 to $38.32 |
 
-`NaceRerank` is within 0.015 nDCG@10 of Sonnet 5.5 on both sets, at 73-84x lower cost. Method, latency, significance and caveats: [`benchmark/README.md`](https://github.com/nace-ai/llama-index-nace/blob/main/benchmark/README.md#reranking).
+`NaceRerank` is within 0.015 nDCG@10 of Sonnet 5.5 on both sets, at 73-84x lower cost, and level with or
+ahead of Haiku 5.5 (+0.010 SciFact, +0.033 FiQA) at about a fifth of Haiku's cost. Method, latency, significance and caveats: [`benchmark/README.md`](https://github.com/nace-ai/llama-index-nace/blob/main/benchmark/README.md#reranking).
 
 ## How it works
 

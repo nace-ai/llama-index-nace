@@ -1,0 +1,30 @@
+{
+  "task": "rerank",
+  "dataset": "nfcorpus",
+  "system": "llm-haiku",
+  "model": "claude-haiku-5-5",
+  "served_model": null,
+  "device": "api",
+  "machine": "arm64 macOS-26.3-arm64-arm-64bit-Mach-O",
+  "first_stage": "BM25Okapi top-30, lowercase whitespace tokens",
+  "concurrency": 4,
+  "n": 200,
+  "n_errors": 0,
+  "ndcg10": 0.2920084909797685,
+  "recall10": 0.1306451528930643,
+  "mrr10": 0.5565753968253968,
+  "usd_per_1k": 2.389673,
+  "usd_total": 0.47793460000000004,
+  "price": {
+    "input_per_m": 0.1,
+    "output_per_m": 0.5
+  },
+  "input_tokens_mean": 17697.08,
+  "output_tokens_mean": 1239.93,
+  "p50_ms": 2758.22012568824,
+  "p95_ms": 4452.512196381578,
+  "date": "2026-12-20",
+  "error_samples": [],
+  "mean_picked": 7.18,
+  "queries_none_picked": 17
+}

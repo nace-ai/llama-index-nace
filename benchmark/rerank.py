@@ -34,13 +34,14 @@ SYSTEMS = {
     "bge-reranker-v2-m3": "BAAI/bge-reranker-v2-m3",
     "llm-cheap": "gpt-5.4-nano",
     "llm-strong": "claude-sonnet-5-5",
+    "llm-haiku": "claude-haiku-5-5",
 }
 CROSS_ENCODERS = ("cross-encoder-minilm", "bge-reranker-base", "bge-reranker-v2-m3")
-LLM_SYSTEMS = ("llm-cheap", "llm-strong")
+LLM_SYSTEMS = ("llm-cheap", "llm-strong", "llm-haiku")
 # Local models run one query at a time so latency is the model's, not a queue's. For the API
 # systems these are ceilings on --concurrency, not the value used: the published rerank results
 # ran every API system at --concurrency 4, and each run records the value it used.
-MAX_CONCURRENCY = {"drex": 16, "llm-cheap": 8, "llm-strong": 8}
+MAX_CONCURRENCY = {"drex": 16, "llm-cheap": 8, "llm-strong": 8, "llm-haiku": 8}
 # LlamaIndex's LLMRerank default batch size; 30 candidates make 3 LLM calls per query.
 CHOICE_BATCH_SIZE = 10
 FREE = Price(0.0, 0.0, "runs locally; no API cost (hardware not priced)", "2026-12-19")
@@ -151,7 +152,7 @@ def build(system: str) -> tuple[Callable[[data.RerankExample], Awaitable[Outcome
     from llama_index.core.postprocessor import LLMRerank
 
     reranker = LLMRerank(
-        llm=build_llm(system), choice_batch_size=CHOICE_BATCH_SIZE, top_n=data.TOP_K
+        llm=build_llm(SYSTEMS[system]), choice_batch_size=CHOICE_BATCH_SIZE, top_n=data.TOP_K
     )
 
     async def llm(ex: data.RerankExample) -> Outcome:
@@ -306,7 +307,7 @@ def main(dataset: str, system: str, limit: int | None, concurrency: int, out: Pa
     path = out / f"rerank-{dataset}-{system}{suffix}.json"
     path.write_text(json.dumps(record, indent=2) + "\n")
     rows = [example_row(ex, o) for ex, o in zip(examples, outcomes, strict=True)]
-    # Gzipped: the per-query rows of 21 cells are ~4 MB as text.
+    # Gzipped: the per-query rows of 24 cells are ~4 MB as text.
     records = path.with_name(path.stem + ".jsonl.gz")
     text = "".join(json.dumps(r) + "\n" for r in rows)
     records.write_bytes(gzip.compress(text.encode(), mtime=0))

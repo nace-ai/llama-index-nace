@@ -121,6 +121,7 @@ Latency is the wall time of one rerank call.
 | `bge-reranker-v2-m3` | BAAI/bge-reranker-v2-m3 | 0.658 | 0.747 | 0.637 | 980 | 1,023 | $0 (local) |
 | `llm-cheap` | gpt-5.4-nano | 0.566 | 0.715 | 0.526 | 1,249 | 2,274 | $2.33 |
 | `llm-strong` | claude-sonnet-5-5 | 0.698 | 0.757 | 0.689 | 2,134 | 3,295 | $38.32 |
+| `llm-haiku` | claude-haiku-5-5 | 0.674 | 0.747 | 0.661 | 2,808 | 4,210 | $2.45 |
 
 ### FiQA-2018 (n = 200)
 
@@ -133,6 +134,7 @@ Latency is the wall time of one rerank call.
 | `bge-reranker-v2-m3` | BAAI/bge-reranker-v2-m3 | 0.265 | 0.286 | 0.370 | 976 | 1,005 | $0 (local) |
 | `llm-cheap` | gpt-5.4-nano | 0.189 | 0.223 | 0.256 | 1,329 | 2,614 | $1.77 |
 | `llm-strong` | claude-sonnet-5-5 | 0.295 | 0.298 | 0.412 | 1,487 | 2,521 | $23.66 |
+| `llm-haiku` | claude-haiku-5-5 | 0.264 | 0.272 | 0.364 | 2,916 | 3,985 | $1.76 |
 
 ### NFCorpus (n = 200)
 
@@ -149,6 +151,7 @@ copy quotes SciFact and FiQA only.
 | `bge-reranker-v2-m3` | BAAI/bge-reranker-v2-m3 | 0.278 | 0.129 | 0.522 | 979 | 1,013 | $0 (local) |
 | `llm-cheap` | gpt-5.4-nano | 0.233 | 0.113 | 0.424 | 1,326 | 2,379 | $2.38 |
 | `llm-strong` | claude-sonnet-5-5 | 0.301 | 0.134 | 0.557 | 2,006 | 3,619 | $39.42 |
+| `llm-haiku` | claude-haiku-5-5 | 0.292 | 0.131 | 0.557 | 2,758 | 4,453 | $2.39 |
 
 No query failed in any cell (`n_errors` is 0 in every JSON); a failed query would keep BM25 order
 and count in `n_errors`. "$0 (local)" means no API bill: the cross-encoders ran on this machine
@@ -169,6 +172,7 @@ in a different order often scores the same, or no relevant document was retrieve
 | `bge-reranker-v2-m3` | +0.026 (+0.001 to +0.052) | +0.031 (+0.015 to +0.048) | +0.019 (+0.005 to +0.032) |
 | `llm-cheap` | +0.119 (+0.084 to +0.155) | +0.108 (+0.078 to +0.140) | +0.063 (+0.043 to +0.083) |
 | `llm-strong` | -0.013 (-0.029 to +0.002) | +0.002 (-0.011 to +0.013) | -0.005 (-0.014 to +0.005) |
+| `llm-haiku` | +0.010 (-0.013 to +0.035) | +0.033 (+0.014 to +0.053) | +0.004 (-0.007 to +0.015) |
 
 - Drex is ahead of every cross-encoder on all three sets, and the intervals exclude zero. Against
   the strongest open model, `bge-reranker-v2-m3`, the margin is small (+0.02 to +0.03), and on
@@ -177,6 +181,11 @@ in a different order often scores the same, or no relevant document was retrieve
   600 queries, Drex minus Sonnet = -0.005, 95% CI -0.013 to +0.002). Sonnet is slightly ahead on
   SciFact (0.698 vs 0.684), where it wins 22 queries to Drex's 8, and level on FiQA and NFCorpus,
   at 73x to 84x Drex's cost and about 4x its median latency.
+- **LLMRerank on Claude Haiku 5.5 sits between Sonnet and the cross-encoders.** Drex is level with
+  it on SciFact and NFCorpus and ahead on FiQA (+0.033, 35 queries to 11); pooled over 600 queries,
+  Drex minus Haiku = +0.016 (95% CI +0.005 to +0.027), and Haiku minus Sonnet = -0.021 (-0.032 to
+  -0.011). Haiku costs 5.1x to 5.5x Drex (about the same as gpt-5.4-nano, because it writes
+  1,200 to 1,400 output tokens per query, mostly thinking) and its median latency is 5x to 7x Drex's.
 - LLMRerank on gpt-5.4-nano barely improves on BM25 (+0.018 SciFact, +0.016 FiQA, -0.011 NFCorpus):
   it picks few passages (3.5 to 5.5 of 30 on average) and on 16 to 34 queries per set none at all,
   so most of its ranking stays BM25's (see the caveats).
@@ -225,6 +234,7 @@ retrieved helps" signal, and 0.5 keeps 3 to 5 passages per query.
 | `bge-reranker-v2-m3` | the same class with `BAAI/bge-reranker-v2-m3`, a strong open reranker for reference | local, MPS |
 | `llm-cheap` | LlamaIndex `LLMRerank` (stock prompt, `choice_batch_size=10`, `top_n=30`) + `OpenAI("gpt-5.4-nano")`, `apostprocess_nodes` | OpenAI API |
 | `llm-strong` | the same with `Anthropic("claude-sonnet-5-5")` | Anthropic API |
+| `llm-haiku` | the same with `Anthropic("claude-haiku-5-5")`, run on 2026-12-20 | Anthropic API |
 
 Every system gets the same nodes (`TextNode`, id = BEIR document id, text = title + newline +
 body). Versions: `llama-index-core` 0.14.25, `sentence-transformers` 6.3.0, `torch` 2.16.0,
@@ -245,9 +255,9 @@ and the `-qrels` test splits from HuggingFace (each dataset keeps its own licenc
   documents with a 1-10 score and drops the rest. To get a full ranking, the passages it did not
   pick are placed after the picked ones in BM25 order. Its integer scores tie often; ties keep
   batch order (batches of 10 in BM25 order), then the LLM's own order. gpt-5.4-nano picked nothing
-  on 16 (SciFact), 34 (FiQA) and 32 (NFCorpus) queries; Sonnet 5.5 on 0, 0 and 3. That behaviour is
+  on 16 (SciFact), 34 (FiQA) and 32 (NFCorpus) queries; Haiku 5.5 on 9, 1 and 17; Sonnet 5.5 on 0, 0 and 3. That behaviour is
   LlamaIndex's default reranker as shipped, not a tuned LLM reranker.
-- **Latency** is from one machine (Apple M4 Max). The API systems (Drex and both LLMs) ran 4 queries
+- **Latency** is from one machine (Apple M4 Max). The API systems (Drex and the LLMs) ran 4 queries
   at a time (`--concurrency 4`; `MAX_CONCURRENCY` in `rerank.py` is only a ceiling), LLMRerank's 3
   batches per query in parallel (`apostprocess_nodes`); the local cross-encoders ran one query at a
   time after a warm-up call, so model load is excluded. Drex's latency rises with concurrency (on a
@@ -255,8 +265,8 @@ and the `-qrels` test splits from HuggingFace (each dataset keeps its own licenc
 - **Cross-encoder cost excludes hardware.** "$0 (local)" is the API bill only: they need a machine
   with a GPU or Apple silicon to hit these latencies, and they truncate each pair at 512 tokens
   (LlamaIndex's default), while Drex and the LLMs read whole passages.
-- **Token counts differ by tokenizer.** Sonnet 5.5 reports 1.4x to 1.7x the input tokens
-  gpt-5.4-nano does for the same prompts; costs use each API's reported usage x list price (`pricing.py`).
+- **Token counts differ by tokenizer.** Sonnet 5.5 and Haiku 5.5 report the same input tokens, 1.4x to 1.7x
+  what gpt-5.4-nano does for the same prompts; costs use each API's reported usage x list price (`pricing.py`).
   Drex's usage comes from its responses, read through a thin subclass of `NaceRerank`'s own client
   (`rerank.py`); output tokens are reported but not billed.
 - **Judgments are sparse and BEIR-specific.** NFCorpus has graded labels (1 or 2) and about 37
@@ -318,6 +328,7 @@ discount applies. Prices are in `pricing.py`.
 | drex-max-v2 (`drex-latest`, reranking) | $0.04 | free | https://console.nace.ai/docs/drex/reference/pricing | 2026-12-19 |
 | drex-v2.0 | $0.06 | free | https://console.nace.ai/docs/drex/reference/pricing | 2026-10-28 |
 | claude-sonnet-5-5 | $2.00 | $10.00 | https://www.anthropic.com/pricing | 2026-10-28 |
+| claude-haiku-5-5 | $0.10 | $0.50 | https://www.anthropic.com/pricing (prompts up to 100K tokens) | 2026-12-20 |
 | gpt-5.4-nano | $0.20 | $1.25 | https://developers.openai.com/api/docs/pricing (standard tier) | 2026-10-28 |
 
 Output tokens include thinking (Anthropic) and reasoning (OpenAI) tokens, as the APIs report them.
@@ -357,7 +368,7 @@ Drex bills input tokens only, so its reported output tokens are not priced.
 
 ```bash
 export NACE_API_KEY=...        # Drex
-export ANTHROPIC_API_KEY=...   # llm-strong
+export ANTHROPIC_API_KEY=...   # llm-strong, llm-haiku
 export OPENAI_API_KEY=...      # llm-cheap
 uv run --group benchmark python -m benchmark.run --task faithfulness-matched --system drex-max-v1.1 --concurrency 16
 uv run --group benchmark python -m benchmark.run --task routing --system llm-strong --concurrency 8
@@ -373,7 +384,8 @@ model when these ran), `drex` (pinned to `drex-v2.0`), `llm-strong`, `llm-cheap`
 `<task>-<system>-limitN.json`).
 
 Reranking: `--task rerank --dataset scifact|fiqa|nfcorpus`, systems `bm25`, `drex`,
-`cross-encoder-minilm`, `bge-reranker-base`, `bge-reranker-v2-m3`, `llm-cheap`, `llm-strong`.
+`cross-encoder-minilm`, `bge-reranker-base`, `bge-reranker-v2-m3`, `llm-cheap`, `llm-strong`,
+`llm-haiku`.
 Every rerank API cell ran with `--concurrency 4`. The flag defaults to 8, so pass it to
 reproduce the published latencies; runs since 2026-12-20 record the value as `concurrency` in
 their JSON. Local models always run one query at a time. Results

@@ -95,12 +95,16 @@ same BM25 top-30 candidates. December 2026; method and caveats in
 | bge-reranker-base | 0.640 | 0.235 | local | 311 to 325 ms (M4 Max) |
 | bge-reranker-v2-m3 | 0.658 | 0.265 | local | 976 to 980 ms (M4 Max) |
 | `LLMRerank`, gpt-5.4-nano | 0.566 | 0.189 | $1.77 to $2.33 | 1.2 to 1.3 s |
+| `LLMRerank`, Claude Haiku 5.5 | 0.674 | 0.264 | $1.76 to $2.45 | 2.8 to 2.9 s |
 | `LLMRerank`, Claude Sonnet 5.5 | 0.698 | 0.295 | $23.66 to $38.32 | 1.5 to 2.1 s |
 
 Drex beats every cross-encoder on both sets (paired bootstrap 95% intervals exclude zero).
 It is within 0.015 nDCG@10 of `LLMRerank` on Claude Sonnet 5.5 on each set (pooled over 400
 queries, Drex minus Sonnet = -0.006, 95% CI -0.016 to +0.004); Sonnet is slightly ahead on
 SciFact, where it wins 22 queries to Drex's 8, at 73x-84x the cost and about 4x the median latency.
+Against `LLMRerank` on Claude Haiku 5.5, Drex is level on SciFact and ahead on FiQA (pooled, Drex
+minus Haiku = +0.021, 95% CI +0.006 to +0.037), at about a fifth of Haiku's cost and 5x to 7x
+lower median latency.
 The benchmark also has NFCorpus results; NFCorpus is licensed for academic use only, so they are
 for research and not cited here.
 

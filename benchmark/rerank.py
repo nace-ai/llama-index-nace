@@ -37,7 +37,9 @@ SYSTEMS = {
 }
 CROSS_ENCODERS = ("cross-encoder-minilm", "bge-reranker-base", "bge-reranker-v2-m3")
 LLM_SYSTEMS = ("llm-cheap", "llm-strong")
-# Local models run one query at a time so latency is the model's, not a queue's.
+# Local models run one query at a time so latency is the model's, not a queue's. For the API
+# systems these are ceilings on --concurrency, not the value used: the published rerank results
+# ran every API system at --concurrency 4, and each run records the value it used.
 MAX_CONCURRENCY = {"drex": 16, "llm-cheap": 8, "llm-strong": 8}
 # LlamaIndex's LLMRerank default batch size; 30 candidates make 3 LLM calls per query.
 CHOICE_BATCH_SIZE = 10

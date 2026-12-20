@@ -247,11 +247,11 @@ and the `-qrels` test splits from HuggingFace (each dataset keeps its own licenc
   batch order (batches of 10 in BM25 order), then the LLM's own order. gpt-5.4-nano picked nothing
   on 16 (SciFact), 34 (FiQA) and 32 (NFCorpus) queries; Sonnet 5.5 on 0, 0 and 3. That behaviour is
   LlamaIndex's default reranker as shipped, not a tuned LLM reranker.
-- **Latency** is from one machine (Apple M4 Max). The API systems (Drex and both LLMs) ran 4
-  queries at a time, LLMRerank's 3 batches per query in parallel (`apostprocess_nodes`); the local
-  cross-encoders ran one query at a time after a warm-up call, so model load is excluded. Drex's
-  latency rises with concurrency (on a 12-query check, p50 475 ms at 1 in flight, 520 ms at 4,
-  about 1,060 ms at 10).
+- **Latency** is from one machine (Apple M4 Max). The API systems (Drex and both LLMs) ran 4 queries
+  at a time (`--concurrency 4`; `MAX_CONCURRENCY` in `rerank.py` is only a ceiling), LLMRerank's 3
+  batches per query in parallel (`apostprocess_nodes`); the local cross-encoders ran one query at a
+  time after a warm-up call, so model load is excluded. Drex's latency rises with concurrency (on a
+  12-query check, p50 475 ms at 1 in flight, 520 ms at 4, about 1,060 ms at 10).
 - **Cross-encoder cost excludes hardware.** "$0 (local)" is the API bill only: they need a machine
   with a GPU or Apple silicon to hit these latencies, and they truncate each pair at 512 tokens
   (LlamaIndex's default), while Drex and the LLMs read whole passages.
@@ -374,6 +374,8 @@ model when these ran), `drex` (pinned to `drex-v2.0`), `llm-strong`, `llm-cheap`
 
 Reranking: `--task rerank --dataset scifact|fiqa|nfcorpus`, systems `bm25`, `drex`,
 `cross-encoder-minilm`, `bge-reranker-base`, `bge-reranker-v2-m3`, `llm-cheap`, `llm-strong`.
-API systems ran with `--concurrency 4`; local models always run one query at a time. Results
+Every rerank API cell ran with `--concurrency 4`. The flag defaults to 8, so pass it to
+reproduce the published latencies; runs since 2026-12-20 record the value as `concurrency` in
+their JSON. Local models always run one query at a time. Results
 are written as `rerank-<dataset>-<system>.json`. The first run of a dataset downloads it and
 builds the BM25 candidates (cached in `benchmark/.cache`).

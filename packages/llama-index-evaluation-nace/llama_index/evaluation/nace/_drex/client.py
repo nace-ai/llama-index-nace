@@ -1,4 +1,7 @@
-"""`DrexClient`: one place that talks to Drex, shared by selectors and evaluators."""
+"""`DrexClient`: the one place that talks to Drex, shared by all four packages.
+
+Each package ships its own copy: selectors, evaluation, readers and postprocessor.
+"""
 
 from __future__ import annotations
 

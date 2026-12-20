@@ -1,11 +1,13 @@
-# Benchmark: Drex vs LLM judges and selectors
+# Benchmark: Drex vs LLM judges, selectors and rerankers
 
 Cost, latency and accuracy of the Drex evaluators and selectors against LlamaIndex's own
 `FaithfulnessEvaluator` and `LLMSingleSelector` running on a strong and a cheap LLM. Every number
 comes from `benchmark/results/*.json`; the per-example records (id, label, prediction, score,
-tokens, latency, feedback snippet, error) are in the `.jsonl` next to each one.
+tokens, latency, feedback snippet, error) are in the `.jsonl` next to each one. The
+[reranking](#reranking) results compare `NaceRerank` with LlamaIndex's cross-encoder and LLM
+rerankers on BEIR.
 
-These runs date from October 2026, when `drex-max-v1.1` was the packages' default model, so its rows
+The faithfulness and routing runs date from October 2026, when `drex-max-v1.1` was the packages' default model, so its rows
 are the headline. `drex` (`drex-v2.0` pinned explicitly) is kept for comparison. Drex has since
 retired both and answers them with `drex-max-v2`; the packages now default to `drex-latest`, which
 has not been benchmarked here.
@@ -92,6 +94,174 @@ exact test):
   +4.6 on the random sample, at two thirds of the cost; routing is not separable. `drex-v2.0`
   and Sonnet 5.5 are not separable on any task.
 
+## Reranking
+
+`NaceRerank` (default model `drex-latest`, which Drex served as `drex-max-v2`; every response
+said so) against the rerankers LlamaIndex documents, on three public BEIR retrieval sets. Run on
+2026-12-19. Every number comes from `results/rerank-<dataset>-<system>.json`, the per-query
+rankings, scores and relevance labels (ids only, no text) are in the gzipped `.jsonl.gz` next to
+each, and the comparisons below are in `results/rerank-summary.json` (`python -m benchmark.rerank_report`).
+
+**Setup.** For each dataset, 200 test queries with at least one relevant document, drawn with a
+fixed seed (20261219). The first stage is BM25 (`rank_bm25.BM25Okapi`, default parameters) over
+title + text with lowercase whitespace tokens; it returns the top 30 candidates, and **every system
+reranks the same 30** and returns a full ranking of them. nDCG@10 (the headline, linear graded
+gains as in BEIR), Recall@10 and MRR@10 are computed against all judged relevant documents,
+including ones BM25 never retrieved, so no reranker can exceed the first stage's recall@30.
+Latency is the wall time of one rerank call.
+
+### SciFact (n = 200)
+
+| System | Model | nDCG@10 | Recall@10 | MRR@10 | p50 ms | p95 ms | $ / 1k queries |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `bm25` (no rerank) | none | 0.548 | 0.688 | 0.510 | n/a | n/a | $0 |
+| `drex` | drex-latest (drex-max-v2) | 0.684 | 0.752 | 0.673 | 508 | 1,016 | $0.46 |
+| `cross-encoder-minilm` | cross-encoder/ms-marco-MiniLM-L-6-v2 | 0.639 | 0.737 | 0.619 | 50 | 51 | $0 (local) |
+| `bge-reranker-base` | BAAI/bge-reranker-base | 0.640 | 0.734 | 0.622 | 325 | 342 | $0 (local) |
+| `bge-reranker-v2-m3` | BAAI/bge-reranker-v2-m3 | 0.658 | 0.747 | 0.637 | 980 | 1,023 | $0 (local) |
+| `llm-cheap` | gpt-5.4-nano | 0.566 | 0.715 | 0.526 | 1,249 | 2,274 | $2.33 |
+| `llm-strong` | claude-sonnet-5-5 | 0.698 | 0.757 | 0.689 | 2,134 | 3,295 | $38.32 |
+
+### FiQA-2018 (n = 200)
+
+| System | Model | nDCG@10 | Recall@10 | MRR@10 | p50 ms | p95 ms | $ / 1k queries |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `bm25` (no rerank) | none | 0.173 | 0.220 | 0.224 | n/a | n/a | $0 |
+| `drex` | drex-latest (drex-max-v2) | 0.296 | 0.292 | 0.421 | 392 | 636 | $0.32 |
+| `cross-encoder-minilm` | cross-encoder/ms-marco-MiniLM-L-6-v2 | 0.246 | 0.274 | 0.342 | 50 | 51 | $0 (local) |
+| `bge-reranker-base` | BAAI/bge-reranker-base | 0.235 | 0.255 | 0.319 | 311 | 335 | $0 (local) |
+| `bge-reranker-v2-m3` | BAAI/bge-reranker-v2-m3 | 0.265 | 0.286 | 0.370 | 976 | 1,005 | $0 (local) |
+| `llm-cheap` | gpt-5.4-nano | 0.189 | 0.223 | 0.256 | 1,329 | 2,614 | $1.77 |
+| `llm-strong` | claude-sonnet-5-5 | 0.295 | 0.298 | 0.412 | 1,487 | 2,521 | $23.66 |
+
+### NFCorpus (n = 200)
+
+NFCorpus is an academic dataset; for research, not cited in product claims. Its authors license it
+for academic use only (see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)), so Nace's product
+copy quotes SciFact and FiQA only.
+
+| System | Model | nDCG@10 | Recall@10 | MRR@10 | p50 ms | p95 ms | $ / 1k queries |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `bm25` (no rerank) | none | 0.244 | 0.117 | 0.451 | n/a | n/a | $0 |
+| `drex` | drex-latest (drex-max-v2) | 0.296 | 0.133 | 0.543 | 533 | 844 | $0.47 |
+| `cross-encoder-minilm` | cross-encoder/ms-marco-MiniLM-L-6-v2 | 0.280 | 0.125 | 0.538 | 50 | 52 | $0 (local) |
+| `bge-reranker-base` | BAAI/bge-reranker-base | 0.266 | 0.120 | 0.515 | 329 | 344 | $0 (local) |
+| `bge-reranker-v2-m3` | BAAI/bge-reranker-v2-m3 | 0.278 | 0.129 | 0.522 | 979 | 1,013 | $0 (local) |
+| `llm-cheap` | gpt-5.4-nano | 0.233 | 0.113 | 0.424 | 1,326 | 2,379 | $2.38 |
+| `llm-strong` | claude-sonnet-5-5 | 0.301 | 0.134 | 0.557 | 2,006 | 3,619 | $39.42 |
+
+No query failed in any cell (`n_errors` is 0 in every JSON); a failed query would keep BM25 order
+and count in `n_errors`. "$0 (local)" means no API bill: the cross-encoders ran on this machine
+(Apple M4 Max, PyTorch MPS), and the hardware is not priced. Drex used about 8,100 (FiQA) to
+11,700 (NFCorpus) input tokens per query at $0.04 per 1M.
+
+### Significance
+
+Paired by query, Drex's nDCG@10 minus each other system's, with a bootstrap 95% interval
+(10,000 resamples) and the number of queries each side wins (most queries tie: the same top 10
+in a different order often scores the same, or no relevant document was retrieved at all).
+
+| Drex minus | SciFact | FiQA-2018 | NFCorpus |
+|---|---|---|---|
+| `bm25` | +0.136 (+0.098 to +0.176) | +0.123 (+0.093 to +0.154) | +0.052 (+0.034 to +0.070) |
+| `cross-encoder-minilm` | +0.045 (+0.018 to +0.072) | +0.050 (+0.032 to +0.069) | +0.016 (+0.004 to +0.030) |
+| `bge-reranker-base` | +0.044 (+0.017 to +0.071) | +0.062 (+0.041 to +0.084) | +0.030 (+0.015 to +0.047) |
+| `bge-reranker-v2-m3` | +0.026 (+0.001 to +0.052) | +0.031 (+0.015 to +0.048) | +0.019 (+0.005 to +0.032) |
+| `llm-cheap` | +0.119 (+0.084 to +0.155) | +0.108 (+0.078 to +0.140) | +0.063 (+0.043 to +0.083) |
+| `llm-strong` | -0.013 (-0.029 to +0.002) | +0.002 (-0.011 to +0.013) | -0.005 (-0.014 to +0.005) |
+
+- Drex is ahead of every cross-encoder on all three sets, and the intervals exclude zero. Against
+  the strongest open model, `bge-reranker-v2-m3`, the margin is small (+0.02 to +0.03), and on
+  SciFact its interval nearly touches zero (+0.001).
+- **Drex is within 0.015 nDCG@10 of LLMRerank on Claude Sonnet 5.5 on every set** (pooled over
+  600 queries, Drex minus Sonnet = -0.005, 95% CI -0.013 to +0.002). Sonnet is slightly ahead on
+  SciFact (0.698 vs 0.684), where it wins 22 queries to Drex's 8, and level on FiQA and NFCorpus,
+  at 73x to 84x Drex's cost and about 4x its median latency.
+- LLMRerank on gpt-5.4-nano barely improves on BM25 (+0.018 SciFact, +0.016 FiQA, -0.011 NFCorpus):
+  it picks few passages (3.5 to 5.5 of 30 on average) and on 16 to 34 queries per set none at all,
+  so most of its ranking stays BM25's (see the caveats).
+
+### Drex probability thresholds
+
+`NaceRerank(min_probability=t)` keeps passages whose probability is at least t. Over every
+candidate (6,000 per set), "kept" against "judged relevant":
+
+| Dataset | t | Precision | Recall | Kept per query |
+|---|---:|---:|---:|---:|
+| SciFact | 0.3 | 22.0% | 96.4% | 3.7 |
+| SciFact | 0.5 | 29.5% | 93.5% | 2.7 |
+| SciFact | 0.7 | 38.1% | 84.5% | 1.9 |
+| SciFact | 0.9 | 64.6% | 63.1% | 0.8 |
+| FiQA-2018 | 0.3 | 9.4% | 99.3% | 7.3 |
+| FiQA-2018 | 0.5 | 12.9% | 97.8% | 5.2 |
+| FiQA-2018 | 0.7 | 17.2% | 94.2% | 3.8 |
+| FiQA-2018 | 0.9 | 33.0% | 89.1% | 1.9 |
+| NFCorpus | 0.3 | 36.0% | 78.1% | 6.6 |
+| NFCorpus | 0.5 | 40.5% | 71.8% | 5.4 |
+| NFCorpus | 0.7 | 45.2% | 63.8% | 4.3 |
+| NFCorpus | 0.9 | 58.3% | 35.4% | 1.8 |
+| All three | 0.3 | 22.0% | 84.6% | 5.8 |
+| All three | 0.5 | 27.4% | 79.7% | 4.4 |
+| All three | 0.7 | 33.2% | 72.1% | 3.3 |
+| All three | 0.9 | 49.1% | 48.6% | 1.5 |
+
+Of the 393 queries (of 600) with a relevant document among their 30 candidates, 1.5% got nothing at
+0.5 (SciFact 1.3%, FiQA 0.0%, NFCorpus 2.9%), so a 0.5 cutoff rarely drops every useful passage.
+The reverse does not hold as well: of the 207 queries with no judged relevant candidate, only 15%
+came back empty at 0.5 (SciFact 11%, FiQA 7%, NFCorpus 32%). Precision here is a lower bound,
+because BEIR's judgments are sparse (SciFact has 1.1 relevant documents per query, FiQA 2.7):
+passages Drex keeps that nobody judged count as wrong, and on FiQA many retrieved posts plausibly
+do help answer the question. Still, on these sets an empty result at 0.5 is a weak "nothing
+retrieved helps" signal, and 0.5 keeps 3 to 5 passages per query.
+
+### Reranking systems
+
+| System | Component | Runs on |
+|---|---|---|
+| `bm25` | the BM25 order itself, no rerank | n/a |
+| `drex` | `NaceRerank()` with defaults (`drex-latest`), `apostprocess_nodes`, one request per query | Drex API |
+| `cross-encoder-minilm` | LlamaIndex `SentenceTransformerRerank(model="cross-encoder/ms-marco-MiniLM-L-6-v2")`, LlamaIndex's documented example | local, MPS |
+| `bge-reranker-base` | the same class with `BAAI/bge-reranker-base`, the model LangChain's `CrossEncoderReranker` docs use | local, MPS |
+| `bge-reranker-v2-m3` | the same class with `BAAI/bge-reranker-v2-m3`, a strong open reranker for reference | local, MPS |
+| `llm-cheap` | LlamaIndex `LLMRerank` (stock prompt, `choice_batch_size=10`, `top_n=30`) + `OpenAI("gpt-5.4-nano")`, `apostprocess_nodes` | OpenAI API |
+| `llm-strong` | the same with `Anthropic("claude-sonnet-5-5")` | Anthropic API |
+
+Every system gets the same nodes (`TextNode`, id = BEIR document id, text = title + newline +
+body). Versions: `llama-index-core` 0.14.25, `sentence-transformers` 6.3.0, `torch` 2.16.0,
+`rank-bm25` 0.2.2. Datasets: `BeIR/scifact`, `BeIR/fiqa`, `BeIR/nfcorpus` corpus and queries
+and the `-qrels` test splits from HuggingFace (each dataset keeps its own licence: SciFact CC BY
+4.0 and ODC-By 1.0, NFCorpus free for academic use, FiQA-2018 none stated; see
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)), cached in `benchmark/.cache`, not committed.
+
+### Reranking caveats
+
+- **BM25 first stage, top 30.** A dense or hybrid retriever would give different candidates and
+  higher ceilings; BM25 found a relevant document for 155 of 200 SciFact queries, 98 FiQA and 140
+  NFCorpus. This plain BM25 scores below the tuned BM25 in BEIR's published results, so absolute
+  numbers are lower than published reranker results; the comparison between rerankers is what this measures.
+- **200-query samples**, one run per cell. Differences under about 0.02 nDCG@10 are within noise
+  unless the paired interval says otherwise.
+- **LLMRerank's parsing.** LlamaIndex's `LLMRerank` asks the LLM to list only the relevant
+  documents with a 1-10 score and drops the rest. To get a full ranking, the passages it did not
+  pick are placed after the picked ones in BM25 order. Its integer scores tie often; ties keep
+  batch order (batches of 10 in BM25 order), then the LLM's own order. gpt-5.4-nano picked nothing
+  on 16 (SciFact), 34 (FiQA) and 32 (NFCorpus) queries; Sonnet 5.5 on 0, 0 and 3. That behaviour is
+  LlamaIndex's default reranker as shipped, not a tuned LLM reranker.
+- **Latency** is from one machine (Apple M4 Max). The API systems (Drex and both LLMs) ran 4 queries
+  at a time (`--concurrency 4`; `MAX_CONCURRENCY` in `rerank.py` is only a ceiling), LLMRerank's 3
+  batches per query in parallel (`apostprocess_nodes`); the local cross-encoders ran one query at a
+  time after a warm-up call, so model load is excluded. Drex's latency rises with concurrency (on a
+  12-query check, p50 475 ms at 1 in flight, 520 ms at 4, about 1,060 ms at 10).
+- **Cross-encoder cost excludes hardware.** "$0 (local)" is the API bill only: they need a machine
+  with a GPU or Apple silicon to hit these latencies, and they truncate each pair at 512 tokens
+  (LlamaIndex's default), while Drex and the LLMs read whole passages.
+- **Token counts differ by tokenizer.** Sonnet 5.5 reports 1.4x to 1.7x the input tokens
+  gpt-5.4-nano does for the same prompts; costs use each API's reported usage x list price (`pricing.py`).
+  Drex's usage comes from its responses, read through a thin subclass of `NaceRerank`'s own client
+  (`rerank.py`); output tokens are reported but not billed.
+- **Judgments are sparse and BEIR-specific.** NFCorpus has graded labels (1 or 2) and about 37
+  relevant documents per query; the others are binary.
+
 ## The HaluEval length shortcut
 
 In HaluEval QA the right answer is short and the hallucinated one is long: median 2 words against
@@ -145,6 +315,7 @@ discount applies. Prices are in `pricing.py`.
 | Model | Input | Output | Source | Checked |
 |---|---:|---:|---|---|
 | drex-max-v1.1 | $0.03 | free | https://console.nace.ai/docs/drex/reference/pricing | 2026-10-29 |
+| drex-max-v2 (`drex-latest`, reranking) | $0.04 | free | https://console.nace.ai/docs/drex/reference/pricing | 2026-12-19 |
 | drex-v2.0 | $0.06 | free | https://console.nace.ai/docs/drex/reference/pricing | 2026-10-28 |
 | claude-sonnet-5-5 | $2.00 | $10.00 | https://www.anthropic.com/pricing | 2026-10-28 |
 | gpt-5.4-nano | $0.20 | $1.25 | https://developers.openai.com/api/docs/pricing (standard tier) | 2026-10-28 |
@@ -190,6 +361,8 @@ export ANTHROPIC_API_KEY=...   # llm-strong
 export OPENAI_API_KEY=...      # llm-cheap
 uv run --group benchmark python -m benchmark.run --task faithfulness-matched --system drex-max-v1.1 --concurrency 16
 uv run --group benchmark python -m benchmark.run --task routing --system llm-strong --concurrency 8
+uv run --group benchmark --with rank-bm25 --with datasets --with sentence-transformers python -m benchmark.run --task rerank --dataset scifact --system drex --concurrency 4
+uv run --group benchmark --with rank-bm25 --with datasets --with sentence-transformers python -m benchmark.rerank_report   # rerank tables + rerank-summary.json
 uv run --group benchmark pytest benchmark   # metric tests
 ```
 
@@ -198,3 +371,11 @@ model when these ran), `drex` (pinned to `drex-v2.0`), `llm-strong`, `llm-cheap`
 `drex-noquery` and `length-rule` on the faithfulness tasks. Results are written as
 `<task>-<system>.json`; `--limit N` runs the first N examples (written as
 `<task>-<system>-limitN.json`).
+
+Reranking: `--task rerank --dataset scifact|fiqa|nfcorpus`, systems `bm25`, `drex`,
+`cross-encoder-minilm`, `bge-reranker-base`, `bge-reranker-v2-m3`, `llm-cheap`, `llm-strong`.
+Every rerank API cell ran with `--concurrency 4`. The flag defaults to 8, so pass it to
+reproduce the published latencies; runs since 2026-12-20 record the value as `concurrency` in
+their JSON. Local models always run one query at a time. Results
+are written as `rerank-<dataset>-<system>.json`. The first run of a dataset downloads it and
+builds the BM25 candidates (cached in `benchmark/.cache`).

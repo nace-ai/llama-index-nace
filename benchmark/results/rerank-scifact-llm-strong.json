@@ -1,0 +1,29 @@
+{
+  "task": "rerank",
+  "dataset": "scifact",
+  "system": "llm-strong",
+  "model": "claude-sonnet-5-5",
+  "served_model": null,
+  "device": "api",
+  "machine": "arm64 macOS-26.3-arm64-arm-64bit-Mach-O",
+  "first_stage": "BM25Okapi top-30, lowercase whitespace tokens",
+  "n": 200,
+  "n_errors": 0,
+  "ndcg10": 0.697503736307402,
+  "recall10": 0.7566666666666667,
+  "mrr10": 0.6891309523809523,
+  "usd_per_1k": 38.32474,
+  "usd_total": 7.664947999999999,
+  "price": {
+    "input_per_m": 2.0,
+    "output_per_m": 10.0
+  },
+  "input_tokens_mean": 17595.17,
+  "output_tokens_mean": 313.44,
+  "p50_ms": 2133.803916629404,
+  "p95_ms": 3294.822525139899,
+  "date": "2026-12-19",
+  "error_samples": [],
+  "mean_picked": 8.175,
+  "queries_none_picked": 0
+}

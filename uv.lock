@@ -13,6 +13,7 @@ resolution-markers = [
 members = [
     "llama-index-evaluation-nace",
     "llama-index-nace-workspace",
+    "llama-index-postprocessor-nace",
     "llama-index-readers-nace",
     "llama-index-selectors-nace",
 ]
@@ -2240,6 +2241,7 @@ dev = [
     { name = "ipykernel" },
     { name = "jupyter" },
     { name = "llama-index-evaluation-nace" },
+    { name = "llama-index-postprocessor-nace" },
     { name = "llama-index-readers-nace" },
     { name = "llama-index-selectors-nace" },
     { name = "mypy" },
@@ -2277,6 +2279,7 @@ dev = [
     { name = "ipykernel", specifier = ">=6.29" },
     { name = "jupyter", specifier = ">=1.1" },
     { name = "llama-index-evaluation-nace", editable = "packages/llama-index-evaluation-nace" },
+    { name = "llama-index-postprocessor-nace", editable = "packages/llama-index-postprocessor-nace" },
     { name = "llama-index-readers-nace", editable = "packages/llama-index-readers-nace" },
     { name = "llama-index-selectors-nace", editable = "packages/llama-index-selectors-nace" },
     { name = "mypy", specifier = ">=1.18" },
@@ -2301,6 +2304,24 @@ test = [
     { name = "pytest", specifier = ">=8.3" },
     { name = "pytest-asyncio", specifier = ">=0.25" },
     { name = "pytest-cov", specifier = ">=6.0" },
+]
+
+[[package]]
+name = "llama-index-postprocessor-nace"
+source = { editable = "packages/llama-index-postprocessor-nace" }
+dependencies = [
+    { name = "httpx" },
+    { name = "llama-index-core" },
+    { name = "nace-sdk" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = ">=0.27,<1" },
+    { name = "llama-index-core", specifier = ">=0.14.0,<0.15" },
+    { name = "nace-sdk", specifier = ">=0.3.0,<1.0.0" },
+    { name = "pydantic", specifier = ">=2.11,<3" },
 ]
 
 [[package]]

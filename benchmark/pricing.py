@@ -24,6 +24,10 @@ PRICES: dict[str, Price] = {
     "drex-max-v1.1": Price(
         0.03, 0.0, "https://console.nace.ai/docs/drex/reference/pricing", "2026-10-29"
     ),
+    # Nace docs: drex-max-v2 (what `drex-latest` serves) is billed on input tokens only.
+    "drex-max-v2": Price(
+        0.04, 0.0, "https://console.nace.ai/docs/drex/reference/pricing", "2026-12-19"
+    ),
     # Anthropic list price.
     "claude-sonnet-5-5": Price(2.00, 10.00, "https://www.anthropic.com/pricing", "2026-10-28"),
     # Standard tier, no cached-input discount applied (the benchmark sends cold prompts).

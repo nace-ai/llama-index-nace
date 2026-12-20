@@ -1,0 +1,29 @@
+{
+  "task": "rerank",
+  "dataset": "scifact",
+  "system": "llm-cheap",
+  "model": "gpt-5.4-nano",
+  "served_model": null,
+  "device": "api",
+  "machine": "arm64 macOS-26.3-arm64-arm-64bit-Mach-O",
+  "first_stage": "BM25Okapi top-30, lowercase whitespace tokens",
+  "n": 200,
+  "n_errors": 0,
+  "ndcg10": 0.5655843740376487,
+  "recall10": 0.7154166666666667,
+  "mrr10": 0.5260456349206349,
+  "usd_per_1k": 2.3302165,
+  "usd_total": 0.46604330000000005,
+  "price": {
+    "input_per_m": 0.2,
+    "output_per_m": 1.25
+  },
+  "input_tokens_mean": 10574.02,
+  "output_tokens_mean": 172.33,
+  "p50_ms": 1249.4659170042723,
+  "p95_ms": 2273.5354647040385,
+  "date": "2026-12-19",
+  "error_samples": [],
+  "mean_picked": 3.465,
+  "queries_none_picked": 16
+}

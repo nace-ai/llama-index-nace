@@ -1,0 +1,29 @@
+{
+  "task": "rerank",
+  "dataset": "nfcorpus",
+  "system": "llm-strong",
+  "model": "claude-sonnet-5-5",
+  "served_model": null,
+  "device": "api",
+  "machine": "arm64 macOS-26.3-arm64-arm-64bit-Mach-O",
+  "first_stage": "BM25Okapi top-30, lowercase whitespace tokens",
+  "n": 200,
+  "n_errors": 0,
+  "ndcg10": 0.3006891548309949,
+  "recall10": 0.13439649830898756,
+  "mrr10": 0.557047619047619,
+  "usd_per_1k": 39.41841,
+  "usd_total": 7.883682,
+  "price": {
+    "input_per_m": 2.0,
+    "output_per_m": 10.0
+  },
+  "input_tokens_mean": 17697.08,
+  "output_tokens_mean": 402.425,
+  "p50_ms": 2006.040437379852,
+  "p95_ms": 3619.3301709136,
+  "date": "2026-12-19",
+  "error_samples": [],
+  "mean_picked": 10.705,
+  "queries_none_picked": 3
+}

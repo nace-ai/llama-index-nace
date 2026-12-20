@@ -18,13 +18,14 @@ LlamaIndex integrations for [Nace](https://nace.ai)'s Drex decision models. Drex
 | [`llama-index-evaluation-nace`](packages/llama-index-evaluation-nace) | `NaceFaithfulnessEvaluator`, `NaceRelevancyEvaluator`, `NaceCorrectnessEvaluator`: replace your LLM judge |
 | [`llama-index-selectors-nace`](packages/llama-index-selectors-nace) | `NaceSingleSelector`, `NaceMultiSelector` for `RouterQueryEngine` and Workflows |
 | [`llama-index-readers-nace`](packages/llama-index-readers-nace) | `NaceReader`: parse files into `Document` objects with NDI |
+| [`llama-index-postprocessor-nace`](packages/llama-index-postprocessor-nace) | `NaceRerank`: rerank retrieved nodes by the probability that each one helps answer the query |
 
 Evaluators: Drex gives each judgement as a probability, and Drex Max reads images (charts, screenshots) from `ImageNode` sources. Selectors: every answer is one of your options with a probability, so low confidence can fall back or go to a human.
 
 ## Install
 
 ```
-pip install llama-index-evaluation-nace llama-index-selectors-nace llama-index-readers-nace
+pip install llama-index-evaluation-nace llama-index-selectors-nace llama-index-readers-nace llama-index-postprocessor-nace
 ```
 
 Each package installs on its own too.
@@ -79,7 +80,33 @@ A local file is uploaded, parsed and then deleted from your Nace account; see th
 
 ## Benchmark
 
-Measured against LlamaIndex's own `FaithfulnessEvaluator` and `LLMSingleSelector`, with the Drex models of October 2026 (`drex-max-v1.1`, then the default, and `drex-v2.0`); the current default, `drex-latest`, has not been benchmarked here. Faithfulness uses 500 length-matched HaluEval QA examples
+### Reranking
+
+`NaceRerank` (`drex-latest`, served as `drex-max-v2`) against the rerankers LlamaIndex documents,
+on 200 test queries from each of two BEIR sets, SciFact and FiQA-2018. Every system reranks the
+same BM25 top-30 candidates. December 2026; method and caveats in
+[`benchmark/README.md`](benchmark/README.md#reranking).
+
+| System | nDCG@10 SciFact | FiQA | $ per 1k queries | p50 latency |
+|---|---:|---:|---:|---:|
+| BM25, no reranker | 0.548 | 0.173 | | |
+| **Drex (`NaceRerank`)** | **0.684** | **0.296** | $0.32 to $0.46 | 392 to 508 ms |
+| `SentenceTransformerRerank`, ms-marco-MiniLM-L-6-v2 | 0.639 | 0.246 | local | 50 ms (M4 Max) |
+| bge-reranker-base | 0.640 | 0.235 | local | 311 to 325 ms (M4 Max) |
+| bge-reranker-v2-m3 | 0.658 | 0.265 | local | 976 to 980 ms (M4 Max) |
+| `LLMRerank`, gpt-5.4-nano | 0.566 | 0.189 | $1.77 to $2.33 | 1.2 to 1.3 s |
+| `LLMRerank`, Claude Sonnet 5.5 | 0.698 | 0.295 | $23.66 to $38.32 | 1.5 to 2.1 s |
+
+Drex beats every cross-encoder on both sets (paired bootstrap 95% intervals exclude zero).
+It is within 0.015 nDCG@10 of `LLMRerank` on Claude Sonnet 5.5 on each set (pooled over 400
+queries, Drex minus Sonnet = -0.006, 95% CI -0.016 to +0.004); Sonnet is slightly ahead on
+SciFact, where it wins 22 queries to Drex's 8, at 73x-84x the cost and about 4x the median latency.
+The benchmark also has NFCorpus results; NFCorpus is licensed for academic use only, so they are
+for research and not cited here.
+
+### Evaluators and selectors
+
+Measured against LlamaIndex's own `FaithfulnessEvaluator` and `LLMSingleSelector`, with the Drex models of October 2026 (`drex-max-v1.1`, then the default, and `drex-v2.0`); the current default, `drex-latest`, has not been benchmarked on these tasks. Faithfulness uses 500 length-matched HaluEval QA examples
 (HaluEval's right answers are much shorter than its hallucinated ones, so an "at most 4 words"
 rule alone scores 93.6% on a random sample and 54.6% on the matched set). Routing uses 320 public
 queries over four domains. Method, prices and caveats are in
@@ -118,10 +145,8 @@ The default model is `drex-latest`, so a new Drex model needs no package release
 packages' pinned facts change (a new OpenRouter id, an image limit, or a different default), update
 them by hand:
 
-1. Set `DEFAULT_MODEL` in all three `_drex/client.py` copies
-   (`packages/llama-index-selectors-nace/llama_index/selectors/nace/_drex/client.py`,
-   `packages/llama-index-evaluation-nace/llama_index/evaluation/nace/_drex/client.py` and
-   `packages/llama-index-readers-nace/llama_index/readers/nace/_drex/client.py`).
+1. Set `DEFAULT_MODEL` in every `_drex/client.py` copy
+   (`packages/*/llama_index/*/nace/_drex/client.py`, one per package).
    `scripts/check_drex_sync.py` (run in CI) fails unless the copies are identical.
 2. In the same file, check the pinned facts for the new model: `TEXT_ONLY_MODELS`,
    `MAX_IMAGES`, `IMAGE_MODEL`, and `OPENROUTER_DEFAULT_MODEL` (move it once OpenRouter
@@ -130,14 +155,18 @@ them by hand:
 4. Add the model's list price to `benchmark/pricing.py`, add it as a system in
    `benchmark/run.py`, run it on every task, and update `benchmark/README.md` and the headline
    in this README.
-5. Update the docs that name the default or quote the benchmark: both package READMEs, the
+5. Update the docs that name the default or quote the benchmark: the package READMEs, the
    LlamaIndex page in the Drex docs (https://console.nace.ai/docs), and re-run the notebooks in
    `examples/` so their saved outputs show the new model.
 6. Bump `_version.py` in every package that ships the changed `_drex/` copy: each ships its own,
-   so a default-model change needs a release of all three. The selectors and evaluation packages
-   are released together with the same version number; the reader package has its own version
-   number and is released separately. The tests read the client name from `__version__`, so the
+   so a default-model change needs a release of every package. The selectors and evaluation
+   packages are released together with the same version number; the reader and postprocessor
+   packages each have their own version number and are released separately. The tests read the client name from `__version__`, so the
    bump needs no test change.
-7. Add the release to `CHANGELOG.md` and tag `selectors-vX.Y.Z`, `evaluation-vX.Y.Z` and, for the
-   reader package, `readers-vX.Y.Z`; `.github/workflows/release.yml` checks the
+7. Add the release to `CHANGELOG.md` and tag `selectors-vX.Y.Z`, `evaluation-vX.Y.Z`,
+   `readers-vX.Y.Z` or `postprocessor-vX.Y.Z`; `.github/workflows/release.yml` checks the
    tag against `_version.py`, builds and publishes to PyPI.
+
+First release of a new package: an owner of the PyPI project namespace must add a pending trusted
+publisher (repo `nace-ai/llama-index-nace`, workflow `release.yml`, environment `pypi`) before
+pushing the tag.

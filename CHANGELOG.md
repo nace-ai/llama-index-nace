@@ -39,7 +39,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The live tests use `drex-latest` and `drex-max-v2`. The benchmark results are unchanged and were
   measured on `drex-max-v1.1` and `drex-v2.0`; the READMEs now say so.
 
-## [readers 0.3.0] - 2026-12-19
+## [readers 0.2.2] - 2026-12-19
 
 ### Changed
 

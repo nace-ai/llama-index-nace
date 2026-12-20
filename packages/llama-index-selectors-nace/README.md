@@ -18,7 +18,7 @@ pip install llama-index-selectors-nace
 
 Set `NACE_API_KEY`. Optional: `NACE_BASE_URL`, `NACE_DEFAULT_DECISION_MODEL`. For OpenRouter, pass `base_url="https://openrouter.ai/api/v1"` and set `OPENROUTER_API_KEY`. See *Backends and credentials* in the [repository README](https://github.com/nace-ai/llama-index-nace#backends-and-credentials).
 
-The default model is `drex-max-v1.2`. An explicit `model=` is sent exactly as given; without one, `NACE_DEFAULT_DECISION_MODEL` is used when set, else `drex-max-v1.2`. If that default is a text-only model (`drex-v1.5`, `drex-v2.0`) and the request has images, `drex-max-v1.2` is used for that request. On OpenRouter the default is the original Drex Max, `nace-ai/drex-max`. Releases up to 0.1.2 defaulted to `drex-max-v1.1`, a retired id that Drex answers with `drex-max-v1.2`; pass `model="drex-latest"` (or set `NACE_DEFAULT_DECISION_MODEL=drex-latest`) to follow the current Drex model instead of a pinned one.
+The default model is `drex-latest`, Drex's alias for its newest model (`drex-max-v2` today, which reads text and images), so the default follows Drex releases without a package release. An explicit `model=` is sent exactly as given; without one, `NACE_DEFAULT_DECISION_MODEL` is used when set, else `drex-latest`. On OpenRouter the default is `nace-ai/drex-max-v2`. Pin a version such as `model="drex-max-v2"` if you need results that never change. Retired ids (`drex-max-v1.2`, `drex-v2.0` and others) are still sent as given, and Drex answers them with `drex-max-v2`.
 
 ## Usage
 
@@ -39,7 +39,7 @@ Selectors also work on their own, in a `Workflow` branch (see [`examples/workflo
 
 ## NaceSingleSelector
 
-One `choice` question whose options are the tools, one winner. On the default model (`drex-max-v1.2`) a choice question takes at most 255 options (Drex's limit), so a single selector takes at most 255 tools. `min_confidence` rejects an unsure top choice: it returns `default_index` with `fell_back=True` if set, otherwise raises `NaceLowConfidenceError` (carrying the probabilities). With `default_index`, transient failures (5xx, rate limit, connection) also fall back; authentication and request errors always propagate. Without `min_confidence` the top option is always returned.
+One `choice` question whose options are the tools, one winner. On `drex-max-v2` (the model behind `drex-latest` today) a choice question takes at most 255 options (Drex's limit), so a single selector takes at most 255 tools. `min_confidence` rejects an unsure top choice: it returns `default_index` with `fell_back=True` if set, otherwise raises `NaceLowConfidenceError` (carrying the probabilities). With `default_index`, transient failures (5xx, rate limit, connection) also fall back; authentication and request errors always propagate. Without `min_confidence` the top option is always returned.
 
 ## NaceMultiSelector
 
@@ -57,7 +57,7 @@ Call `close()` (or `await aclose()`) to release the HTTP connections a selector 
 
 ## Images
 
-If `QueryBundle.image_path` is set, the image is sent. The default model, `drex-max-v1.2`, reads images; when `NACE_DEFAULT_DECISION_MODEL` names a text-only model, image queries still go to `drex-max-v1.2`. An explicit text-only `model=` with an image raises `NaceImageModelError`. A missing file raises `NaceImageError` before any request.
+If `QueryBundle.image_path` is set, the image is sent. Every current Drex model reads images, so images are never refused before sending. A missing file raises `NaceImageError` before any request.
 
 See [`examples/`](https://github.com/nace-ai/llama-index-nace/tree/main/examples) for runnable scripts and notebooks.
 

@@ -5,8 +5,10 @@ Cost, latency and accuracy of the Drex evaluators and selectors against LlamaInd
 comes from `benchmark/results/*.json`; the per-example records (id, label, prediction, score,
 tokens, latency, feedback snippet, error) are in the `.jsonl` next to each one.
 
-`drex-max-v1.1` is the packages' default model, so its rows are the headline. `drex`
-(`drex-v2.0` pinned explicitly) is kept for comparison.
+These runs date from October 2026, when `drex-max-v1.1` was the packages' default model, so its rows
+are the headline. `drex` (`drex-v2.0` pinned explicitly) is kept for comparison. Drex has since
+retired both and answers them with `drex-max-v2`; the packages now default to `drex-latest`, which
+has not been benchmarked here.
 
 ## Results
 
@@ -17,7 +19,7 @@ two words), 250 items, 500 examples (250 faithful, 250 unfaithful; accuracy = ba
 
 | System | Model | n | Accuracy | ROC-AUC | $ / 1k | p50 ms | p95 ms |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `drex-max-v1.1` (default) | drex-max-v1.1 | 500 | 93.8% | 0.994 | $0.0076 | 559 | 782 |
+| `drex-max-v1.1` (then the default) | drex-max-v1.1 | 500 | 93.8% | 0.994 | $0.0076 | 559 | 782 |
 | `drex` | drex-v2.0 | 500 | 89.0% | 0.951 | $0.0115 | 481 | 751 |
 | `llm-strong` | claude-sonnet-5-5 | 500 | 90.0% | n/a | $1.29 | 1256 | 2468 |
 | `llm-cheap` | gpt-5.4-nano | 500 | 76.6% | n/a | $0.0712 | 860 | 1279 |
@@ -31,7 +33,7 @@ two words), 250 items, 500 examples (250 faithful, 250 unfaithful; accuracy = ba
 
 | System | Model | n | Accuracy | ROC-AUC | $ / 1k | p50 ms | p95 ms |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `drex-max-v1.1` (default) | drex-max-v1.1 | 500 | 86.6% | 0.987 | $0.0075 | 552 | 823 |
+| `drex-max-v1.1` (then the default) | drex-max-v1.1 | 500 | 86.6% | 0.987 | $0.0075 | 552 | 823 |
 | `drex` | drex-v2.0 | 500 | 82.0% | 0.922 | $0.0113 | 480 | 837 |
 | `llm-strong` | claude-sonnet-5-5 | 500 | 85.2% | n/a | $1.42 | 1384 | 7921 |
 | `llm-cheap` | gpt-5.4-nano | 500 | 67.8% | n/a | $0.0709 | 883 | 1363 |
@@ -44,7 +46,7 @@ two words), 250 items, 500 examples (250 faithful, 250 unfaithful; accuracy = ba
 
 | System | Model | n | Accuracy | $ / 1k | p50 ms | p95 ms |
 |---|---|---:|---:|---:|---:|---:|
-| `drex-max-v1.1` (default) | drex-max-v1.1 | 320 | 98.1% | $0.0064 | 495 | 755 |
+| `drex-max-v1.1` (then the default) | drex-max-v1.1 | 320 | 98.1% | $0.0064 | 495 | 755 |
 | `drex` | drex-v2.0 | 320 | 97.2% | $0.0090 | 480 | 949 |
 | `llm-strong` | claude-sonnet-5-5 | 320 | 97.8% | $1.69 | 1672 | 2784 |
 | `llm-cheap` | gpt-5.4-nano | 320 | 95.9% | $0.1064 | 1214 | 1657 |
@@ -104,7 +106,7 @@ result to quote.** The random-sample table is kept for reference.
 
 | System | Faithfulness | Routing |
 |---|---|---|
-| `drex-max-v1.1` | `NaceFaithfulnessEvaluator(model="drex-max-v1.1")`, query included (the default model) | `NaceSingleSelector(model="drex-max-v1.1")` |
+| `drex-max-v1.1` | `NaceFaithfulnessEvaluator(model="drex-max-v1.1")`, query included (the default model at the time) | `NaceSingleSelector(model="drex-max-v1.1")` |
 | `drex` | `NaceFaithfulnessEvaluator(model="drex-v2.0")`, query included | `NaceSingleSelector(model="drex-v2.0")` |
 | `llm-strong` | LlamaIndex `FaithfulnessEvaluator` + `Anthropic("claude-sonnet-5-5")` | LlamaIndex `LLMSingleSelector` + the same LLM |
 | `llm-cheap` | LlamaIndex `FaithfulnessEvaluator` + `OpenAI("gpt-5.4-nano")` | LlamaIndex `LLMSingleSelector` + the same LLM |
@@ -192,7 +194,7 @@ uv run --group benchmark pytest benchmark   # metric tests
 ```
 
 Tasks: `faithfulness`, `faithfulness-matched`, `routing`. Systems: `drex-max-v1.1` (the default
-model), `drex` (pinned to `drex-v2.0`), `llm-strong`, `llm-cheap`, plus `drex-max-v1.1-noquery`,
+model when these ran), `drex` (pinned to `drex-v2.0`), `llm-strong`, `llm-cheap`, plus `drex-max-v1.1-noquery`,
 `drex-noquery` and `length-rule` on the faithfulness tasks. Results are written as
 `<task>-<system>.json`; `--limit N` runs the first N examples (written as
 `<task>-<system>-limitN.json`).

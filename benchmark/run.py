@@ -26,7 +26,8 @@ from .pricing import PRICES, Price
 from .tasks import faithfulness, routing
 
 RESULTS = Path(__file__).resolve().parent / "results"
-# `drex` and `drex-noquery` are pinned to drex-v2.0; `drex-max-v1.1` is the package default.
+# `drex` and `drex-noquery` are pinned to drex-v2.0; `drex-max-v1.1` was the package default
+# when the published results ran.
 # File names follow the system, so they never collide.
 MODELS = {
     "drex": "drex-v2.0",

@@ -69,6 +69,20 @@ def sleeps(monkeypatch: pytest.MonkeyPatch) -> list[float]:
     return recorded
 
 
+TEXT_ONLY_TEST_MODEL = "drex-text-only-test"
+
+
+@pytest.fixture
+def text_only_model(monkeypatch: pytest.MonkeyPatch) -> str:
+    """A model id the client treats as text only. Drex serves none today, so the text-only
+    paths are tested with this stand-in."""
+    monkeypatch.setattr(
+        "llama_index.selectors.nace._drex.client.TEXT_ONLY_MODELS",
+        frozenset({TEXT_ONLY_TEST_MODEL}),
+    )
+    return TEXT_ONLY_TEST_MODEL
+
+
 @pytest.fixture
 def drex() -> FakeDrex:
     return FakeDrex()

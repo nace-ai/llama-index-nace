@@ -19,8 +19,8 @@ pytestmark = pytest.mark.live
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 RED = base64.b64encode((FIXTURES / "red.png").read_bytes()).decode()
 BLUE = base64.b64encode((FIXTURES / "blue.png").read_bytes()).decode()
-MODELS = ["drex-v2.0", "drex-max", "drex-max-v1.1", "drex-max-v1.2"]
-MAX_MODELS = ["drex-max", "drex-max-v1.1", "drex-max-v1.2"]
+MODELS = ["drex-latest", "drex-max-v2"]
+MAX_MODELS = ["drex-latest", "drex-max-v2"]
 TICKET = (
     "I was charged twice for my March invoice and I'm really annoyed. Please refund one of them."
 )
@@ -36,12 +36,20 @@ def probabilities_sum_to_one(answer: ChoiceAnswer | ScoreAnswer) -> None:
     assert abs(sum(answer.probabilities.values()) - 1) < 1e-2
 
 
-def test_default_model_is_drex_max_v1_2(record: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_default_model_is_drex_latest(record: Any, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("NACE_DEFAULT_DECISION_MODEL", raising=False)
-    response = client(None).ask(
+    catalog = nace_sdk.NaceClient(
+        api_key=KEY, base_url=os.environ.get("NACE_BASE_URL_LIVE") or None
+    )
+    card = {m.name: m for m in catalog.models.list().models}["drex-latest"]
+    # drex-latest is answered by the model the catalog names in alias_for.
+    served = card.alias_for or "drex-latest"
+    drex = client(None)
+    assert drex.resolve_model(has_images=False) == "drex-latest"
+    response = drex.ask(
         TICKET, {"refund": nace_sdk.Noul(instructions="Is the customer asking for a refund?")}
     )
-    assert response.model == "drex-max-v1.2"
+    assert response.model == served
     answer = response.answers["refund"]
     assert isinstance(answer, NoulAnswer)
     assert answer.noul > 0.7
@@ -126,6 +134,19 @@ def test_image_order_matters(model: str, record: Any) -> None:
     assert p_reverse.noul < 0.5
     record(model, forward.request_id)
     record(model, reverse.request_id)
+
+
+def test_retired_v2_id_reads_images(record: Any) -> None:
+    # drex-v2.0 is retired; Drex answers it with an image-capable model, so images go.
+    response = client("drex-v2.0").ask(
+        "One solid colour square.",
+        {"red": nace_sdk.Noul(instructions="Is Image 1 red?")},
+        images=[RED],
+    )
+    answer = response.answers["red"]
+    assert isinstance(answer, NoulAnswer)
+    assert answer.noul > 0.7
+    record("drex-v2.0", response.request_id)
 
 
 @pytest.mark.parametrize("model", MAX_MODELS)

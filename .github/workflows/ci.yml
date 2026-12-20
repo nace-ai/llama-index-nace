@@ -32,6 +32,17 @@ jobs:
           --cov --cov-config packages/${{ matrix.package }}/pyproject.toml
       - run: uv build --package ${{ matrix.package }}
 
+  benchmark:
+    name: benchmark metrics
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --all-packages --all-groups
+      - run: uv run pytest benchmark/test_metrics.py
+
   deps:
     name: deps (${{ matrix.name }})
     runs-on: ubuntu-latest

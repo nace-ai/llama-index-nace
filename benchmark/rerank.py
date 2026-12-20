@@ -59,7 +59,11 @@ def complete_ranking(picked: list[str], candidates: list[str]) -> list[str]:
     """
     known = set(candidates)
     seen: set[str] = set()
-    head = [d for d in picked if d in known and not (d in seen or seen.add(d))]
+    head: list[str] = []
+    for d in picked:
+        if d in known and d not in seen:
+            seen.add(d)
+            head.append(d)
     return head + [d for d in candidates if d not in seen]
 
 
@@ -206,6 +210,7 @@ def summarise(
     device: str,
     examples: list[data.RerankExample],
     outcomes: list[Outcome],
+    concurrency: int,
 ) -> dict[str, Any]:
     """The aggregate record for one dataset and system."""
     model = SYSTEMS[system]
@@ -217,14 +222,20 @@ def summarise(
         price = FREE
     ok = [o for o in outcomes if o.error is None]
     scores = [per_query(ex, ranking_of(ex, o)) for ex, o in zip(examples, outcomes, strict=True)]
-    mean = lambda key: sum(s[key] for s in scores) / len(scores)  # noqa: E731
+
+    def mean(key: str) -> float:
+        return sum(s[key] for s in scores) / len(scores)
+
     lat = [o.latency_ms for o in ok] or [math.nan]
     cost = metrics.usd_per_1k(
         [o.tokens for o in ok] or [(0, 0)],
         input_per_m=price.input_per_m,
         output_per_m=price.output_per_m,
     )
-    nn = lambda x: None if isinstance(x, float) and math.isnan(x) else x  # noqa: E731
+
+    def nn(x: float) -> float | None:
+        return None if math.isnan(x) else x
+
     errors = [o.error for o in outcomes if o.error]
     record: dict[str, Any] = {
         "task": "rerank",
@@ -235,6 +246,8 @@ def summarise(
         "device": device,
         "machine": f"{platform.machine()} {platform.platform()}",
         "first_stage": f"BM25Okapi top-{data.TOP_K}, lowercase whitespace tokens",
+        # Queries in flight at once; latency depends on it.
+        "concurrency": concurrency,
         "n": len(outcomes),
         "n_errors": len(errors),
         "ndcg10": mean("ndcg10"),
@@ -285,7 +298,7 @@ def main(dataset: str, system: str, limit: int | None, concurrency: int, out: Pa
     concurrency = min(concurrency, MAX_CONCURRENCY.get(system, 1))
     print(f"rerank / {dataset} / {system}: {len(examples)} queries, device={device}")
     outcomes = asyncio.run(run_all(_timed(fn), examples, concurrency))
-    record = summarise(dataset, system, device, examples, outcomes)
+    record = summarise(dataset, system, device, examples, outcomes, concurrency)
     out.mkdir(parents=True, exist_ok=True)
     suffix = f"-limit{limit}" if limit else ""
     path = out / f"rerank-{dataset}-{system}{suffix}.json"

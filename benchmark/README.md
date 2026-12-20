@@ -170,7 +170,7 @@ in a different order often scores the same, or no relevant document was retrieve
   the strongest open model, `bge-reranker-v2-m3`, the margin is small (+0.02 to +0.03), and on
   SciFact its interval nearly touches zero (+0.001).
 - **Drex and LLMRerank on Sonnet 5.5 are not separable** on any set. Sonnet is nominally ahead on
-  SciFact (0.698 vs 0.684; it wins 22 queries to Drex's 8) and NFCorpus, level on FiQA, at 74x to
+  SciFact (0.698 vs 0.684; it wins 22 queries to Drex's 8) and NFCorpus, level on FiQA, at 73x to
   84x Drex's cost and about 4x its median latency.
 - LLMRerank on gpt-5.4-nano barely improves on BM25 (+0.018 SciFact, +0.016 FiQA, -0.011 NFCorpus):
   it picks few passages (3.5 to 5.5 of 30 on average) and on 16 to 34 queries per set none at all,

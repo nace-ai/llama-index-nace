@@ -97,7 +97,7 @@ candidates. December 2026; method and caveats in [`benchmark/README.md`](benchma
 | `LLMRerank`, Claude Sonnet 5.5 | 0.698 | 0.295 | 0.301 | $23.66 to $39.42 | 1.5 to 2.1 s |
 
 Drex beats every cross-encoder on all three sets (paired bootstrap 95% intervals exclude zero)
-and can't be told apart from `LLMRerank` on Sonnet 5.5, which costs 74x to 84x more and is about
+and can't be told apart from `LLMRerank` on Sonnet 5.5, which costs 73x to 84x more and is about
 4x slower at the median.
 
 ### Evaluators and selectors

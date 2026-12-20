@@ -1,12 +1,14 @@
 """Compare the rerank results: `python -m benchmark.rerank_report`.
 
-Reads `results/rerank-<dataset>-<system>.json(l)`, prints the Markdown tables used in the README
-and writes `results/rerank-summary.json`: per-dataset tables, paired bootstrap intervals of the
-nDCG@10 difference between Drex and every other system, and Drex's probability-threshold table.
+Reads `results/rerank-<dataset>-<system>.json` and `.jsonl.gz`, prints the Markdown tables used in
+the README and writes `results/rerank-summary.json`: per-dataset tables, paired bootstrap
+intervals of the nDCG@10 difference between Drex and every other system, and Drex's
+probability-threshold table.
 """
 
 from __future__ import annotations
 
+import gzip
 import json
 import math
 from pathlib import Path
@@ -26,7 +28,8 @@ def _load(dataset: str, system: str) -> tuple[dict[str, Any], list[dict[str, Any
     path = RESULTS / f"rerank-{dataset}-{system}.json"
     if not path.exists():
         return None
-    rows = [json.loads(line) for line in path.with_suffix(".jsonl").read_text().splitlines()]
+    records = path.with_name(path.stem + ".jsonl.gz")
+    rows = [json.loads(line) for line in gzip.decompress(records.read_bytes()).splitlines()]
     return json.loads(path.read_text()), rows
 
 

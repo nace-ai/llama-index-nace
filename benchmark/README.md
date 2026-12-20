@@ -99,8 +99,8 @@ exact test):
 `NaceRerank` (default model `drex-latest`, which Drex served as `drex-max-v2`; every response
 said so) against the rerankers LlamaIndex documents, on three public BEIR retrieval sets. Run on
 2026-12-19. Every number comes from `results/rerank-<dataset>-<system>.json`, the per-query
-rankings, scores and relevance labels (ids only, no text) are in the `.jsonl` next to each, and the
-comparisons below are in `results/rerank-summary.json` (`python -m benchmark.rerank_report`).
+rankings, scores and relevance labels (ids only, no text) are in the gzipped `.jsonl.gz` next to
+each, and the comparisons below are in `results/rerank-summary.json` (`python -m benchmark.rerank_report`).
 
 **Setup.** For each dataset, 200 test queries with at least one relevant document, drawn with a
 fixed seed (20261219). The first stage is BM25 (`rank_bm25.BM25Okapi`, default parameters) over
@@ -355,8 +355,8 @@ export ANTHROPIC_API_KEY=...   # llm-strong
 export OPENAI_API_KEY=...      # llm-cheap
 uv run --group benchmark python -m benchmark.run --task faithfulness-matched --system drex-max-v1.1 --concurrency 16
 uv run --group benchmark python -m benchmark.run --task routing --system llm-strong --concurrency 8
-uv run --group benchmark python -m benchmark.run --task rerank --dataset scifact --system drex --concurrency 4
-uv run --group benchmark python -m benchmark.rerank_report   # rerank tables + rerank-summary.json
+uv run --group benchmark --with rank-bm25 --with datasets --with sentence-transformers python -m benchmark.run --task rerank --dataset scifact --system drex --concurrency 4
+uv run --group benchmark --with rank-bm25 --with datasets --with sentence-transformers python -m benchmark.rerank_report   # rerank tables + rerank-summary.json
 uv run --group benchmark pytest benchmark   # metric tests
 ```
 

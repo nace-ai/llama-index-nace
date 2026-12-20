@@ -2,12 +2,14 @@
 
 Every system reranks the same BM25 top-30 candidates (`tasks/rerank.py`) and returns a full
 ranking of all 30; nDCG@10, Recall@10 and MRR@10 are computed on it. Results go to
-`results/rerank-<dataset>-<system>.json(l)`; `rerank_report.py` compares them.
+`results/rerank-<dataset>-<system>.json`, with per-query rows in `.jsonl.gz`;
+`rerank_report.py` compares them.
 """
 
 from __future__ import annotations
 
 import asyncio
+import gzip
 import json
 import math
 import platform
@@ -289,5 +291,8 @@ def main(dataset: str, system: str, limit: int | None, concurrency: int, out: Pa
     path = out / f"rerank-{dataset}-{system}{suffix}.json"
     path.write_text(json.dumps(record, indent=2) + "\n")
     rows = [example_row(ex, o) for ex, o in zip(examples, outcomes, strict=True)]
-    path.with_suffix(".jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    # Gzipped: the per-query rows of 21 cells are ~4 MB as text.
+    records = path.with_name(path.stem + ".jsonl.gz")
+    text = "".join(json.dumps(r) + "\n" for r in rows)
+    records.write_bytes(gzip.compress(text.encode(), mtime=0))
     print(json.dumps(record, indent=2))

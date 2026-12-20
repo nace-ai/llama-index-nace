@@ -96,9 +96,10 @@ candidates. December 2026; method and caveats in [`benchmark/README.md`](benchma
 | `LLMRerank`, gpt-5.4-nano | 0.566 | 0.189 | 0.233 | $1.77 to $2.38 | 1.2 to 1.3 s |
 | `LLMRerank`, Claude Sonnet 5.5 | 0.698 | 0.295 | 0.301 | $23.66 to $39.42 | 1.5 to 2.1 s |
 
-Drex beats every cross-encoder on all three sets (paired bootstrap 95% intervals exclude zero)
-and can't be told apart from `LLMRerank` on Sonnet 5.5, which costs 73x to 84x more and is about
-4x slower at the median.
+Drex beats every cross-encoder on all three sets (paired bootstrap 95% intervals exclude zero).
+It is within 0.015 nDCG@10 of `LLMRerank` on Claude Sonnet 5.5 on every set (pooled over 600
+queries, Drex minus Sonnet = -0.005, 95% CI -0.013 to +0.002); Sonnet is slightly ahead on
+SciFact, where it wins 22 queries to Drex's 8, at 73x-84x the cost and about 4x the median latency.
 
 ### Evaluators and selectors
 
@@ -162,3 +163,7 @@ them by hand:
 7. Add the release to `CHANGELOG.md` and tag `selectors-vX.Y.Z`, `evaluation-vX.Y.Z`,
    `readers-vX.Y.Z` or `postprocessor-vX.Y.Z`; `.github/workflows/release.yml` checks the
    tag against `_version.py`, builds and publishes to PyPI.
+
+First release of a new package: an owner of the PyPI project namespace must add a pending trusted
+publisher (repo `nace-ai/llama-index-nace`, workflow `release.yml`, environment `pypi`) before
+pushing the tag.

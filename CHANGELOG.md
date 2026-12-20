@@ -16,9 +16,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - New package `llama-index-postprocessor-nace` with `NaceRerank`, a node postprocessor that reranks
   retrieved nodes by Drex's probability that each passage helps answer the query. Every node is one
-  yes/no question in a single request (split above Drex's 512 questions per request). `top_n` keeps
-  the best nodes and `min_probability` drops the rest by probability; the returned nodes carry the
-  probability as their score. Reports rerank events to LlamaIndex instrumentation and callbacks.
+  yes/no question; a request holds up to 512 passages and 600,000 bytes of questions, and longer
+  lists are split in order (a single larger passage goes alone, untruncated). `apostprocess_nodes`
+  keeps at most 8 requests in flight and stops at the first failure. `top_n` keeps the best nodes
+  and `min_probability` drops the rest by probability; the returned nodes carry the probability as
+  their score. Each passage gets its own probability of helping answer the query, so a threshold
+  can keep five passages, one, or none. The other passages in the request and their order can shift
+  a score slightly, so choose the threshold on representative queries and pin the model (for
+  example `drex-max-v2`) if you rely on it. `model`, `base_url` and `timeout` are fields, so
+  `to_dict()` / `from_dict()` round-trip them (never the API key); `top_n` and `min_probability`
+  are validated on assignment too. Reports rerank events to LlamaIndex instrumentation and
+  callbacks. Within 0.015 nDCG@10 of `LLMRerank` on Claude Sonnet 5.5 on three BEIR sets at 73-84x
+  lower cost (`benchmark/README.md`).
 
 ## [0.3.0] - 2026-12-19
 

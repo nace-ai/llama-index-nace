@@ -169,9 +169,10 @@ in a different order often scores the same, or no relevant document was retrieve
 - Drex is ahead of every cross-encoder on all three sets, and the intervals exclude zero. Against
   the strongest open model, `bge-reranker-v2-m3`, the margin is small (+0.02 to +0.03), and on
   SciFact its interval nearly touches zero (+0.001).
-- **Drex and LLMRerank on Sonnet 5.5 are not separable** on any set. Sonnet is nominally ahead on
-  SciFact (0.698 vs 0.684; it wins 22 queries to Drex's 8) and NFCorpus, level on FiQA, at 73x to
-  84x Drex's cost and about 4x its median latency.
+- **Drex is within 0.015 nDCG@10 of LLMRerank on Claude Sonnet 5.5 on every set** (pooled over
+  600 queries, Drex minus Sonnet = -0.005, 95% CI -0.013 to +0.002). Sonnet is slightly ahead on
+  SciFact (0.698 vs 0.684), where it wins 22 queries to Drex's 8, and level on FiQA and NFCorpus,
+  at 73x to 84x Drex's cost and about 4x its median latency.
 - LLMRerank on gpt-5.4-nano barely improves on BM25 (+0.018 SciFact, +0.016 FiQA, -0.011 NFCorpus):
   it picks few passages (3.5 to 5.5 of 30 on average) and on 16 to 34 queries per set none at all,
   so most of its ranking stays BM25's (see the caveats).
@@ -224,7 +225,8 @@ retrieved helps" signal, and 0.5 keeps 3 to 5 passages per query.
 Every system gets the same nodes (`TextNode`, id = BEIR document id, text = title + newline +
 body). Versions: `llama-index-core` 0.14.25, `sentence-transformers` 6.3.0, `torch` 2.16.0,
 `rank-bm25` 0.2.2. Datasets: `BeIR/scifact`, `BeIR/fiqa`, `BeIR/nfcorpus` corpus and queries
-and the `-qrels` test splits from HuggingFace (CC BY-SA 4.0 per their dataset cards; see
+and the `-qrels` test splits from HuggingFace (each dataset keeps its own licence: SciFact CC BY
+4.0 and ODC-By 1.0, NFCorpus free for academic use, FiQA-2018 none stated; see
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)), cached in `benchmark/.cache`, not committed.
 
 ### Reranking caveats

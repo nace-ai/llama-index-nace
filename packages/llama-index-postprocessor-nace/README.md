@@ -8,7 +8,7 @@
 
 <p align="center"><code>llama-index-postprocessor-nace</code></p>
 
-A LlamaIndex reranker backed by Drex decision models from [Nace](https://nace.ai). `NaceRerank` asks Drex, for every retrieved node, "Does this passage help answer the question?" and ranks the nodes by the probability of yes. All nodes go in one request; there is no model to download and no GPU to run.
+A LlamaIndex reranker backed by Drex decision models from [Nace](https://nace.ai). `NaceRerank` asks Drex, for every retrieved node, "Does this passage help answer the question?" and ranks the nodes by the probability of yes. A typical candidate list goes in one request; there is no model to download and no GPU to run.
 
 ## Install
 
@@ -48,11 +48,16 @@ nodes[0].score  # Drex's probability that this passage helps answer the question
 | `top_n` | `None` | Keep at most this many nodes. `None` keeps every node that passes `min_probability`. |
 | `min_probability` | `None` | Drop nodes whose probability is below this. |
 | `instructions` | `"Does this passage help answer the question?"` | The yes/no question asked about each passage. |
-| `model`, `api_key`, `base_url`, `timeout`, ... | | Passed to the Drex client, as in the other `llama-index-*-nace` packages. |
+| `model` | `None` | The Drex model. `None` uses `NACE_DEFAULT_DECISION_MODEL`, else `drex-latest`. |
+| `base_url` | `None` | The API origin. `None` uses `NACE_BASE_URL`, else Nace. |
+| `timeout` | `60` | Seconds per request, at least 60. |
+| `api_key`, `max_retries`, `default_headers`, ... | | Passed to the Drex client, as in the other `llama-index-*-nace` packages. |
+
+`to_dict()` keeps `top_n`, `min_probability`, `instructions`, `model`, `base_url` and `timeout`, and never the API key or the other client arguments; `NaceRerank.from_dict(data, api_key=...)` rebuilds it (the key may also come from the environment). `top_n`, `min_probability` and `instructions` are checked again when you assign them; `model`, `base_url` and `timeout` are fixed once the client is built.
 
 ## Cut off by probability, not only by count
 
-Each node's score is Drex's probability that this passage helps answer the query. It depends only on the query and that passage, not on the other candidates, so a threshold means the same on every query:
+Each node's score is Drex's probability that this passage helps answer the query. Each passage gets its own probability of helping answer the query, so a threshold can keep five passages, one, or none. The other passages in the request and their order can shift a score slightly, so choose the `min_probability` threshold on representative queries and pin the model (for example `drex-max-v2`) if you rely on it:
 
 ```python
 # Keep only passages Drex thinks are useful, up to 5. May return none.
@@ -73,11 +78,11 @@ On three BEIR sets, a 0.5 cut-off kept 80% of the relevant candidates and 4.4 pa
 | bge-reranker-v2-m3 | 0.658 | 0.265 | 0.278 | runs locally |
 | `LLMRerank` on Claude Sonnet 5.5 | 0.698 | 0.295 | 0.301 | $23.66 to $39.42 |
 
-Method, latency, significance and caveats: [`benchmark/README.md`](https://github.com/nace-ai/llama-index-nace/blob/main/benchmark/README.md#reranking).
+`NaceRerank` is within 0.015 nDCG@10 of Sonnet 5.5 on every set, at 73-84x lower cost. Method, latency, significance and caveats: [`benchmark/README.md`](https://github.com/nace-ai/llama-index-nace/blob/main/benchmark/README.md#reranking).
 
 ## How it works
 
-One `POST /v1/systemone` request per query, billed per input token: the query is the `state`, and each node is one yes/no (`noul`) question whose instructions hold the passage text, named `p0`, `p1`, .... Node text is read with LlamaIndex's `MetadataMode.EMBED`, as LlamaIndex's own rerankers do. Drex answers up to 512 questions per request, so longer lists are split (sent concurrently by `apostprocess_nodes`). Nodes with equal probabilities keep the retriever's order. The returned `NodeWithScore` objects are new; your input nodes keep their retrieval scores.
+One `POST /v1/systemone` request per query, billed per input token: the query is the `state`, and each node is one yes/no (`noul`) question whose instructions hold the passage text, named `p0`, `p1`, .... Node text is read with LlamaIndex's `MetadataMode.EMBED`, as LlamaIndex's own rerankers do. Drex answers up to 512 questions per request and caps a request's size, so a request closes at 512 passages or 600,000 bytes of questions (UTF-8), and longer lists are split in order. A single passage over 600,000 bytes is sent alone in its own request, untruncated; Drex answers it or refuses it as too long. `apostprocess_nodes` sends up to 8 requests at a time and stops the rest at the first failure; `postprocess_nodes` sends them one after another. Nodes with equal probabilities keep the retriever's order. An `ImageNode` is scored on its text only (empty for a bare image); the image is not sent. The returned `NodeWithScore` objects are new; your input nodes keep their retrieval scores.
 
 Errors are the same typed exceptions as the other packages (`NaceAuthenticationError`, `NaceInsufficientCreditError`, `NaceRateLimitError`, ...), exported from `llama_index.postprocessor.nace`.
 

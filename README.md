@@ -83,23 +83,26 @@ A local file is uploaded, parsed and then deleted from your Nace account; see th
 ### Reranking
 
 `NaceRerank` (`drex-latest`, served as `drex-max-v2`) against the rerankers LlamaIndex documents,
-on 200 test queries from each of three BEIR sets. Every system reranks the same BM25 top-30
-candidates. December 2026; method and caveats in [`benchmark/README.md`](benchmark/README.md#reranking).
+on 200 test queries from each of two BEIR sets, SciFact and FiQA-2018. Every system reranks the
+same BM25 top-30 candidates. December 2026; method and caveats in
+[`benchmark/README.md`](benchmark/README.md#reranking).
 
-| System | nDCG@10 SciFact | FiQA | NFCorpus | $ per 1k queries | p50 latency |
-|---|---:|---:|---:|---:|---:|
-| BM25, no reranker | 0.548 | 0.173 | 0.244 | | |
-| **Drex (`NaceRerank`)** | **0.684** | **0.296** | **0.296** | $0.32 to $0.47 | 392 to 533 ms |
-| `SentenceTransformerRerank`, ms-marco-MiniLM-L-6-v2 | 0.639 | 0.246 | 0.280 | local | 50 ms (M4 Max) |
-| bge-reranker-base | 0.640 | 0.235 | 0.266 | local | 325 ms (M4 Max) |
-| bge-reranker-v2-m3 | 0.658 | 0.265 | 0.278 | local | 980 ms (M4 Max) |
-| `LLMRerank`, gpt-5.4-nano | 0.566 | 0.189 | 0.233 | $1.77 to $2.38 | 1.2 to 1.3 s |
-| `LLMRerank`, Claude Sonnet 5.5 | 0.698 | 0.295 | 0.301 | $23.66 to $39.42 | 1.5 to 2.1 s |
+| System | nDCG@10 SciFact | FiQA | $ per 1k queries | p50 latency |
+|---|---:|---:|---:|---:|
+| BM25, no reranker | 0.548 | 0.173 | | |
+| **Drex (`NaceRerank`)** | **0.684** | **0.296** | $0.32 to $0.46 | 392 to 508 ms |
+| `SentenceTransformerRerank`, ms-marco-MiniLM-L-6-v2 | 0.639 | 0.246 | local | 50 ms (M4 Max) |
+| bge-reranker-base | 0.640 | 0.235 | local | 311 to 325 ms (M4 Max) |
+| bge-reranker-v2-m3 | 0.658 | 0.265 | local | 976 to 980 ms (M4 Max) |
+| `LLMRerank`, gpt-5.4-nano | 0.566 | 0.189 | $1.77 to $2.33 | 1.2 to 1.3 s |
+| `LLMRerank`, Claude Sonnet 5.5 | 0.698 | 0.295 | $23.66 to $38.32 | 1.5 to 2.1 s |
 
-Drex beats every cross-encoder on all three sets (paired bootstrap 95% intervals exclude zero).
-It is within 0.015 nDCG@10 of `LLMRerank` on Claude Sonnet 5.5 on every set (pooled over 600
-queries, Drex minus Sonnet = -0.005, 95% CI -0.013 to +0.002); Sonnet is slightly ahead on
+Drex beats every cross-encoder on both sets (paired bootstrap 95% intervals exclude zero).
+It is within 0.015 nDCG@10 of `LLMRerank` on Claude Sonnet 5.5 on each set (pooled over 400
+queries, Drex minus Sonnet = -0.006, 95% CI -0.016 to +0.004); Sonnet is slightly ahead on
 SciFact, where it wins 22 queries to Drex's 8, at 73x-84x the cost and about 4x the median latency.
+The benchmark also has NFCorpus results; NFCorpus is licensed for academic use only, so they are
+for research and not cited here.
 
 ### Evaluators and selectors
 

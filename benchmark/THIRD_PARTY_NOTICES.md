@@ -13,8 +13,10 @@ original authors' terms.
 - **SciFact** (Wadden et al., 2020; [allenai/scifact](https://github.com/allenai/scifact)): the
   claims are licensed CC BY 4.0 and the abstracts (the corpus) ODC-By 1.0.
 - **NFCorpus** (Boteva et al., 2016): its authors state that it is free to use for academic
-  purposes. Other uses are subject to NutritionFacts.org's terms; contact the authors.
-- **FiQA-2018** (Maia et al., 2018): the original authors state no licence.
+  purposes. Other uses are subject to NutritionFacts.org's terms; contact the authors. Its
+  results here are for research and are not cited in product claims.
+- **FiQA-2018** (Maia et al., 2018): the original authors state no licence. Whether to keep citing
+  it in product claims is an open decision.
 
 `results/rerank-*.jsonl.gz` hold only query and document ids, relevance grades, scores and metrics,
 no text. The raw datasets are downloaded separately and are not committed to this repository.

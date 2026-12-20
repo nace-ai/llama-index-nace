@@ -136,6 +136,10 @@ Latency is the wall time of one rerank call.
 
 ### NFCorpus (n = 200)
 
+NFCorpus is an academic dataset; for research, not cited in product claims. Its authors license it
+for academic use only (see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)), so Nace's product
+copy quotes SciFact and FiQA only.
+
 | System | Model | nDCG@10 | Recall@10 | MRR@10 | p50 ms | p95 ms | $ / 1k queries |
 |---|---|---:|---:|---:|---:|---:|---:|
 | `bm25` (no rerank) | none | 0.244 | 0.117 | 0.451 | n/a | n/a | $0 |

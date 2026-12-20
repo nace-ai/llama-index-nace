@@ -64,21 +64,21 @@ Each node's score is Drex's probability that this passage helps answer the query
 NaceRerank(top_n=5, min_probability=0.5)
 ```
 
-On three BEIR sets, a 0.5 cut-off kept 80% of the relevant candidates and 4.4 passages per query on average (from 30); 0.9 kept 1.5 passages, and 49% of the kept passages were judged relevant against 27% at 0.5 (BEIR judgments are sparse, so true precision is higher). If nothing passes, treat it as a hint to retrieve again or answer with care, not as proof that the answer isn't there.
+On SciFact and FiQA, a 0.5 cut-off kept 95% of the relevant candidates and 3.9 passages per query on average (from 30); 0.9 kept 1.3 passages, and 43% of the kept passages were judged relevant against 18% at 0.5 (BEIR judgments are sparse, so true precision is higher). If nothing passes, treat it as a hint to retrieve again or answer with care, not as proof that the answer isn't there.
 
 ## Benchmark
 
-200 test queries from each of three BEIR sets, BM25 top-30 candidates, nDCG@10:
+200 test queries from each of two BEIR sets, SciFact and FiQA-2018, BM25 top-30 candidates, nDCG@10:
 
-| Reranker | SciFact | FiQA | NFCorpus | $ per 1k queries |
-|---|---:|---:|---:|---:|
-| BM25, no reranker | 0.548 | 0.173 | 0.244 | |
-| **`NaceRerank`** | **0.684** | **0.296** | **0.296** | $0.32 to $0.47 |
-| `SentenceTransformerRerank` (ms-marco-MiniLM-L-6-v2) | 0.639 | 0.246 | 0.280 | runs locally |
-| bge-reranker-v2-m3 | 0.658 | 0.265 | 0.278 | runs locally |
-| `LLMRerank` on Claude Sonnet 5.5 | 0.698 | 0.295 | 0.301 | $23.66 to $39.42 |
+| Reranker | SciFact | FiQA | $ per 1k queries |
+|---|---:|---:|---:|
+| BM25, no reranker | 0.548 | 0.173 | |
+| **`NaceRerank`** | **0.684** | **0.296** | $0.32 to $0.46 |
+| `SentenceTransformerRerank` (ms-marco-MiniLM-L-6-v2) | 0.639 | 0.246 | runs locally |
+| bge-reranker-v2-m3 | 0.658 | 0.265 | runs locally |
+| `LLMRerank` on Claude Sonnet 5.5 | 0.698 | 0.295 | $23.66 to $38.32 |
 
-`NaceRerank` is within 0.015 nDCG@10 of Sonnet 5.5 on every set, at 73-84x lower cost. Method, latency, significance and caveats: [`benchmark/README.md`](https://github.com/nace-ai/llama-index-nace/blob/main/benchmark/README.md#reranking).
+`NaceRerank` is within 0.015 nDCG@10 of Sonnet 5.5 on both sets, at 73-84x lower cost. Method, latency, significance and caveats: [`benchmark/README.md`](https://github.com/nace-ai/llama-index-nace/blob/main/benchmark/README.md#reranking).
 
 ## How it works
 

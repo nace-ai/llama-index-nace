@@ -26,7 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   example `drex-max-v2`) if you rely on it. `model`, `base_url` and `timeout` are fields, so
   `to_dict()` / `from_dict()` round-trip them (never the API key); `top_n` and `min_probability`
   are validated on assignment too. Reports rerank events to LlamaIndex instrumentation and
-  callbacks. Within 0.015 nDCG@10 of `LLMRerank` on Claude Sonnet 5.5 on three BEIR sets at 73-84x
+  callbacks. Within 0.015 nDCG@10 of `LLMRerank` on Claude Sonnet 5.5 on SciFact and FiQA at 73-84x
   lower cost (`benchmark/README.md`).
 
 ## [0.3.0] - 2026-12-19

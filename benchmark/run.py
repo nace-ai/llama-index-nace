@@ -122,19 +122,19 @@ class Outcome:
     extra: dict[str, Any] = field(default_factory=dict)
 
 
-def build_llm(system: str) -> Any:
-    """The LlamaIndex LLM for a baseline system."""
-    if system == "llm-strong":
+def build_llm(model: str) -> Any:
+    """The LlamaIndex LLM for a baseline model: Anthropic for `claude-*`, else OpenAI."""
+    if model.startswith("claude-"):
         from llama_index.llms.anthropic import Anthropic, utils
 
         # llama-index-llms-anthropic 0.12.3 builds messages with `MessageParam(...)`, but the
         # anthropic SDK (2.3.0 here) exports `MessageParam` as a Union, which cannot be
         # instantiated. The SDK wants plain dicts anyway, so build those.
         utils.MessageParam = dict  # type: ignore[misc, assignment]
-        return Anthropic(model=MODELS[system], max_tokens=16000)
+        return Anthropic(model=model, max_tokens=16000)
     from llama_index.llms.openai import OpenAI
 
-    return OpenAI(model=MODELS[system])
+    return OpenAI(model=model)
 
 
 def build_faithfulness(system: str) -> Callable[[Any], Awaitable[Outcome]]:
@@ -152,7 +152,7 @@ def build_faithfulness(system: str) -> Callable[[Any], Awaitable[Outcome]]:
     else:
         from llama_index.core.evaluation import FaithfulnessEvaluator
 
-        evaluator = FaithfulnessEvaluator(llm=build_llm(system))
+        evaluator = FaithfulnessEvaluator(llm=build_llm(MODELS[system]))
 
     async def one(ex: faithfulness.FaithfulnessExample) -> Outcome:
         sink: list[tuple[int, int]] = []
@@ -188,7 +188,7 @@ def build_routing(system: str) -> Callable[[Any], Awaitable[Outcome]]:
     else:
         from llama_index.core.selectors import LLMSingleSelector
 
-        selector = LLMSingleSelector.from_defaults(llm=build_llm(system))
+        selector = LLMSingleSelector.from_defaults(llm=build_llm(MODELS[system]))
 
     async def one(ex: routing.RoutingExample) -> Outcome:
         sink: list[tuple[int, int]] = []

@@ -1,0 +1,30 @@
+{
+  "task": "rerank",
+  "dataset": "scifact",
+  "system": "llm-haiku",
+  "model": "claude-haiku-5-5",
+  "served_model": null,
+  "device": "api",
+  "machine": "arm64 macOS-26.3-arm64-arm-64bit-Mach-O",
+  "first_stage": "BM25Okapi top-30, lowercase whitespace tokens",
+  "concurrency": 4,
+  "n": 200,
+  "n_errors": 0,
+  "ndcg10": 0.6740891827842711,
+  "recall10": 0.7466666666666667,
+  "mrr10": 0.6614642857142857,
+  "usd_per_1k": 2.4465645,
+  "usd_total": 0.4893129,
+  "price": {
+    "input_per_m": 0.1,
+    "output_per_m": 0.5
+  },
+  "input_tokens_mean": 17595.17,
+  "output_tokens_mean": 1374.095,
+  "p50_ms": 2807.931604096666,
+  "p95_ms": 4209.756560134701,
+  "date": "2026-12-20",
+  "error_samples": [],
+  "mean_picked": 4.89,
+  "queries_none_picked": 9
+}

@@ -30,6 +30,8 @@ PRICES: dict[str, Price] = {
     ),
     # Anthropic list price.
     "claude-sonnet-5-5": Price(2.00, 10.00, "https://www.anthropic.com/pricing", "2026-10-28"),
+    # Anthropic list price for prompts up to 100K tokens (every LLMRerank prompt here is smaller).
+    "claude-haiku-5-5": Price(0.10, 0.50, "https://www.anthropic.com/pricing", "2026-12-20"),
     # Standard tier, no cached-input discount applied (the benchmark sends cold prompts).
     "gpt-5.4-nano": Price(
         0.20,
